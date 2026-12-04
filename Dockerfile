@@ -63,6 +63,11 @@ r = fw.resolve_citation('ORS 215.203'); \
 assert not r.get('unresolved'), r.get('note'); \
 print('sibling index warmed:', r['matches'][0]['id'])" \
     || echo "WARNING: sibling index not warmed; cold-start citation resolution will fetch on first use"
+# Document floor for `GET <path>/healthz` (corpus-toolkit#228): below it the server reports
+# unhealthy and a new image is not rolled out. When a change adds or removes documents on
+# purpose, move the floor in the same PR.
+ENV MIN_DOCS=3000
+
 EXPOSE 8000
 
 # --path and --public-hostname both matter behind the tunnel and are easy to omit:
