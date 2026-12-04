@@ -13,8 +13,8 @@ population, so build order reaches this at position two and cannot defer it.
 The operator's decision (PLAN.md Phase 12) is to ingest: the text of county law is authored
 by the county, and Municode hosts it rather than writing it. What this corpus does NOT do is
 disguise itself to get there. `src/fetch.py` sends an honest, self-identifying User-Agent,
-and **api.municode.com serves it HTTP 200** — verified before a line of this profile was
-written. So no impersonation is required and none is used. Compare `src/profiles/marion.py`,
+and **api.municode.com served it HTTP 200** when this profile was written (2026-07-31; no
+longer true as of 2026-12-02, see `crawl.basis`). So no impersonation is required and none is used. Compare `src/profiles/marion.py`,
 where the honest agent IS refused and the county is therefore recorded `unavailable` rather
 than fetched under a browser disguise.
 
@@ -79,15 +79,25 @@ PROFILE = {
     "site": "https://www.washingtoncountyor.gov",
     "crawl": {
         "decision": "proceed",
-        "checked": "2026-07-31",
+        "checked": "2026-12-03",
         "basis": (
             "library.municode.com names ClaudeBot and disallows it, and sets "
             "Content-Signal: ai-train=no. The operator's decision (PLAN.md Phase 12) is that "
             "the text of county law is authored by the county and the vendor is a host, so "
             "this directive is not treated as binding for that text. The line held: we do "
-            "not evade technical access controls. api.municode.com serves HTTP 200 to the "
-            "honest, self-identifying User-Agent in src/fetch.py, so nothing here "
-            "impersonates a browser. Fetched once, cached, rate-limited."),
+            "not evade technical access controls. api.municode.com served HTTP 200 to the "
+            "honest, self-identifying User-Agent in src/fetch.py through 2026-07-31, so nothing "
+            "here impersonates a browser. Fetched once, cached, rate-limited. "
+            "AS OF 2026-12-02 THAT 200 IS NOT THE CURRENT STATE. Evidence, and only this: in "
+            "the 2026-12-02 scheduled drift run (GitHub Actions run 46878032771) every "
+            "api.municode.com source in the corpus (128: Benton 52, Union 46, Washington 30) "
+            "failed with HTTP 403, and on 2026-12-03 the #127 investigation's probes of one "
+            "Benton and one Union CodesContent URL (Washington was not probed that day) each "
+            "got a Cloudflare managed challenge (HTTP 403, cf-mitigated: challenge, a \"Just a "
+            "moment...\" page). Not established: when it began, whether it is specific to our "
+            "agent, or who set it. It is evidence about the vendor's front door, not about the "
+            "county's law and not about us. Decision stays 'proceed'; vendor contact and policy "
+            "are the owner's call (OregonAI/oregon-counties#127)."),
         "hosts": [
             {"host": "library.municode.com",
              "robots_url": "https://library.municode.com/robots.txt",
@@ -100,7 +110,10 @@ PROFILE = {
                       "profile; the API below is."},
             {"host": "api.municode.com", "robots_url": None, "ai_block": False,
              "content_signal": None,
-             "notes": "Open JSON API, no robots.txt served. Returns 200 to the honest agent."},
+             "notes": "Open JSON API, no robots.txt served. Answered the honest agent HTTP 200 through "
+                      "2026-07-31; in the 2026-12-02 run (Actions run 46878032771) and in the #127 probes "
+                      "of 2026-12-03 it answers a Cloudflare managed challenge (HTTP 403) instead. See "
+                      "crawl.basis."},
             {"host": "www.washingtoncountyor.gov",
              "robots_url": "https://www.washingtoncountyor.gov/robots.txt",
              "ai_block": False, "content_signal": None,

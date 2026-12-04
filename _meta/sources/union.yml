@@ -3,11 +3,18 @@ title: Union County sources
 county: union-county
 crawl:
   decision: proceed
-  checked: '2026-08-01'
+  checked: '2026-12-03'
   basis: 'Same as Washington and Benton: library.municode.com names ClaudeBot and sets Content-Signal:
     ai-train=no; under the Phase 12 decision that is not treated as binding for the text of county law.
-    No evasion — api.municode.com serves the honest agent HTTP 200, and the JS-shell host carrying the
-    directive is not fetched.'
+    No evasion — api.municode.com served the honest agent HTTP 200 on 2026-08-01, and the JS-shell host
+    carrying the directive is not fetched. AS OF 2026-12-02 THAT 200 IS NOT THE CURRENT STATE. Evidence,
+    and only this: in the 2026-12-02 scheduled drift run (GitHub Actions run 46878032771) every api.municode.com
+    source in the corpus (128: Benton 52, Union 46, Washington 30) failed with HTTP 403, and on 2026-12-03
+    the #127 investigation''s probe of one Union CodesContent URL, sent with a Chrome-style User-Agent
+    (one Benton URL got the same challenge) got a Cloudflare managed challenge (HTTP 403, cf-mitigated:
+    challenge, a "Just a moment..." page). Not established: when it began, whether it is specific to our
+    agent, or who set it. It is evidence about the vendor''s front door, not about the county''s law and
+    not about us. Decision stays ''proceed''; vendor contact and policy are the owner''s call (OregonAI/oregon-counties#127).'
   hosts:
   - host: library.municode.com
     robots_url: https://library.municode.com/robots.txt
@@ -18,7 +25,9 @@ crawl:
     robots_url: null
     ai_block: false
     content_signal: null
-    notes: Open JSON API; 200 to the honest agent.
+    notes: 'Open JSON API, no robots.txt served. Answered the honest agent HTTP 200 through 2026-07-31;
+      in the 2026-12-02 run (Actions run 46878032771) and in the #127 probes of 2026-12-03 it answers
+      a Cloudflare managed challenge (HTTP 403) instead. See crawl.basis.'
 last_checked: '2026-07-31'
 upstream_signal: Jobs/latest/<productId> names the current supplement — a real signal.
 sources:
