@@ -4,6 +4,63 @@ Keep a Changelog format; ISO dates. Change types: Added, Source-Updated,
 Superseded, Repealed, Removed, Verified, Fixed, Security.
 Repo-curation dates only — official effective dates live in frontmatter.
 
+## [Unreleased] — Follow-ups from #127 (oregon-counties#128)
+
+### Source-Updated
+- 2026-12-03 — `clackamas-code-title2` re-ingested (one GET to clackamas.us). Re-measured against
+  the 2026-07-31 snapshot, word by word: 286 hunks, 5,867 words removed, 100 added. It is more
+  than the "Ord. 08-2026" the #127 report named. 28 Chapter 2.05 section numbers that the old
+  text carried no longer appear (2.05.050.2-.11 and .13, 2.05.060.2-.7, 2.05.140.5-.8, 2.05.200.8,
+  2.05.230.1-.6) and none was added; surviving sections were reworded or renumbered (for example
+  2.05.140.2 "Voluntary Demotion" has new text); the chapter's history lines gained "Amended by Ord.
+  08-2026, 7/23/26" (the county writes 08/2026, 08-2026, 07/23/26 and 7/23/26 in different places),
+  and a later chapter gained "Amended by Ord. 09-2026, 10/1/2026". The only
+  change outside the ordinance text is the footer sheriff name. `retrieved` is 2026-12-03; baseline
+  moved by ingest.
+- 2026-12-03 — Multnomah's five Pride proclamations (June 2020-2024, empty `sha256` since 2026-10-01)
+  now serve HTTP 200 `application/pdf` at their own multco.us `/file/.../download` links; page 1 of
+  each carries the matching proclamation (2020-058, 2021-043, 2022-068, 2023-066, 2024-066).
+  Ingested (5 new documents, 3,336 -> 3,341) and each note rewritten with the date and its history
+  (404 on 2026-10-01 and 2026-11-01, 429 on 2026-12-02). Never withdrawn; the cause of the October
+  404s is not known.
+- 2026-12-03 — Lake (14 sources) and the Municode profiles (Benton, Union, Washington, 128
+  sources): `crawl.basis`, host notes and profile docstrings no longer say the hosts serve HTTP 200.
+  Evidence recorded, and only this: the 2026-12-02 drift run (Actions run 46878032771) failed all of
+  them with 403, and the #127 probes on 2026-12-03 got a Cloudflare managed challenge (403,
+  `cf-mitigated: challenge`) from lake.county.codes and from one Benton and one Union URL
+  (Washington was not probed that day). `crawl.checked` is 2026-12-03, decision stays `proceed`;
+  `tests/test_challenged_hosts_notes.py` pins it.
+
+### Added
+- 2026-12-03 — `volatile_patterns` in `_meta/corpus.yml`: two byte patterns for Clackamas page
+  furniture, the footer "ELECTED OFFICIALS" list and the "Related Events" calendar. Re-measured on
+  the 193 raw HTML/XML snapshots of 2026-07-31: footer matches 102 of 102 Clackamas pages (848
+  bytes each), events 91 of 91 pages carrying the widget (4,291 bytes each), 0 of the 91
+  non-Clackamas HTML/XML files (67 distinct sources; Marion's 24 are kept in both `.xml` and
+  `.html`). Share of fetched HTML/XML bytes 0.82% and 3.69%, under the toolkit's 10% warning.
+  Pinned in `tests/test_clackamas_volatile_patterns.py`. Both tempered dots also stop at `<article`
+  and `</article>`, so a widget missing its `</table>` or a block missing its `</section>` cannot
+  swallow the code text that follows (tests use adversarial pages and fail an untempered or greedy
+  pattern); the bytes removed on the 193 snapshots are identical to before the tightening.
+  The baselines of the other 101 Clackamas
+  sources were NOT moved, and an offline re-seed from the held 2026-07-31 raw files is not possible:
+  re-hashing each held raw file WITHOUT the patterns with the toolkit's own `content_hash` gives a
+  value equal to the recorded baseline for 0 of 101 (WITH the patterns, also 0 of 101; Title 2's
+  new raw, WITH the patterns, reproduces its recorded baseline). The held bytes are therefore not
+  proven to be the bytes the 2026-08-25 seed hashed, so nothing was written. Until the baselines
+  are refreshed from live content (`--record-baseline=refresh`, the owner's call: it also accepts
+  any real amendment) every one of the 101 stays `changed` in the drift report, with its existing
+  since-date and a patterned "now" hash.
+
+### Fixed
+- 2026-12-03 — `src/ingest_counties.py`: a `--refetch` left the committed `_meta/snapshots/<id>.txt`
+  at the old text while the document body took the new one (the fetcher writes the raw bytes
+  first, so the toolkit saw them as unchanged). Found re-ingesting `clackamas-code-title2`; the
+  stale `.txt` now goes before `record_snapshot` runs. Re-measured whether any earlier
+  `--refetch` left the same disagreement: for every one of the 3,341 documents (none a stub, all with a committed `.txt`) the frontmatter `source_sha256` equals
+  the sha256 of the whitespace-normalized committed `.txt`, the comparison the provenance
+  validator makes. None disagrees.
+
 ## [Unreleased] — Yamhill and Curry recovered
 
 ### Superseded

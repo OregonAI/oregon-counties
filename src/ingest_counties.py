@@ -676,6 +676,13 @@ def ingest_county(slug: str, config, refetch: bool = False, limit: int | None = 
             # The toolkit writes <sid>.txt, hashes both ways and moves this source's drift
             # baseline in the group file (ADR-0016). The in-memory record follows so the
             # whole-file rewrite below carries the same value.
+            if fresh:
+                # `fetch.snapshot` has already written the raw bytes, so `record_snapshot`
+                # sees them as unchanged and keeps an existing `.txt` -- leaving the committed
+                # text (what `source_sha256` hashes) behind the document body on every
+                # refetch. Dropping it makes the toolkit write the text just extracted
+                # (found re-ingesting clackamas-code-title2, #128).
+                snap.with_suffix(".txt").unlink(missing_ok=True)
             recorded = record_snapshot(config, sid, raw, fmt, text)
             src["sha256"] = recorded.content_hash
 

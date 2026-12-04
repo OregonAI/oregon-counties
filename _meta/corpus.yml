@@ -113,3 +113,25 @@ status:
 provenance:
   coverage_fail_threshold: 0.70
   coverage_warn_threshold: 0.90
+
+# Site furniture that is visible text but not law, stripped from the RAW HTML before
+# change-detection hashing (toolkit: regexes over bytes, HTML/XML path only, corpus-wide).
+# Declared 2026-12-03 (oregon-counties#128): on 2026-12-02 all 102 Clackamas sources read as
+# changed, from these two blocks plus one real amendment (Title 2, Ord. 08-2026).
+#
+# KEEP THEM NARROW. Whatever a pattern removes can never report drift again. Each one is
+# anchored on a heading that appears only in its own block and looks only forward from it.
+# The tempered dot stops at </section>, <article or </article>, so it cannot run back into the
+# code body and, if the block's own closing markup is missing, it cannot run into the code
+# <article> that follows (it may still run to the end of the enclosing <section>, or on a page
+# with neither, to the next closing tag it is looking for, so it is bounded, not exact).
+# Pinned against adversarial pages and against untempered and greedy mutants. Measured on the
+# 193 raw HTML/XML snapshots of 2026-07-31: footer 102 of 102 Clackamas pages (848 bytes
+# each), events 91 of 91 pages that carry the widget (4,291 bytes each), and 0 of the 91
+# non-Clackamas HTML/XML sources. Pinned in tests/test_clackamas_volatile_patterns.py.
+# Add a pattern here only with the same three measurements.
+volatile_patterns:
+  # Footer "ELECTED OFFICIALS" list (the heading and the one field-content div of names).
+  - '(?s)<h4>ELECTED OFFICIALS</h4>(?:(?!</section>|</?article).)*?<div class="field-content">(?:(?!</div>|</?article).)*</div>'
+  # "Related Events" hearing calendar on land-use pages (heading through the table's end).
+  - '(?s)<h3><a href="/events\?dept=[^"]*">Related Events</a></h3>(?:(?!</section>|</?article).)*?</table>'

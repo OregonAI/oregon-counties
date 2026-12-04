@@ -1,15 +1,15 @@
 # STATUS — Oregon Counties — Code, Ordinances, Policy and Land Use
 
-Generated 2026-12-02. Non-authoritative; see DISCLAIMER.md.
+Generated 2026-12-03. Non-authoritative; see DISCLAIMER.md.
 
 ## Documents by type
 
 | doc_type | count |
 |---|---|
-| ordinance | 3078 |
+| ordinance | 3083 |
 | policy | 258 |
 
-**Total: 3336**
+**Total: 3341**
 
 ## Source manifest
 
@@ -17,7 +17,7 @@ Generated 2026-12-02. Non-authoritative; see DISCLAIMER.md.
 
 ## Freshness (reverify every 180 days)
 
-3336 of 3336 document(s) overdue for re-verification.
+3341 of 3341 document(s) overdue for re-verification.
 
 | id | doc_type | last_verified |
 |---|---|---|
@@ -71,5 +71,5 @@ Generated 2026-12-02. Non-authoritative; see DISCLAIMER.md.
 | benton-code-ladest | ordinance | never |
 | benton-code-nsozo | ordinance | never |
 | benton-code-ovzo | ordinance | never |
-| … | *3286 more* | |
+| … | *3291 more* | |
 
