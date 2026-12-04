@@ -43,7 +43,14 @@ Repo-curation dates only — official effective dates live in frontmatter.
   swallow the code text that follows (tests use adversarial pages and fail an untempered or greedy
   pattern); the bytes removed on the 193 snapshots are identical to before the tightening.
   The baselines of the other 101 Clackamas
-  sources were NOT moved: that is a drift-pass action, left for the owner's next run.
+  sources were NOT moved, and an offline re-seed from the held 2026-07-31 raw files is not possible:
+  re-hashing each held raw file WITHOUT the patterns with the toolkit's own `content_hash` gives a
+  value equal to the recorded baseline for 0 of 101 (WITH the patterns, also 0 of 101; Title 2's
+  new raw, WITH the patterns, reproduces its recorded baseline). The held bytes are therefore not
+  proven to be the bytes the 2026-08-25 seed hashed, so nothing was written. Until the baselines
+  are refreshed from live content (`--record-baseline=refresh`, the owner's call: it also accepts
+  any real amendment) every one of the 101 stays `changed` in the drift report, with its existing
+  since-date and a patterned "now" hash.
 
 ### Fixed
 - 2026-12-03 — `src/ingest_counties.py`: a `--refetch` left the committed `_meta/snapshots/<id>.txt`
