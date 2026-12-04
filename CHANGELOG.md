@@ -38,15 +38,21 @@ Repo-curation dates only — official effective dates live in frontmatter.
   bytes each), events 91 of 91 pages carrying the widget (4,291 bytes each), 0 of the 91
   non-Clackamas HTML/XML files (67 distinct sources; Marion's 24 are kept in both `.xml` and
   `.html`). Share of fetched HTML/XML bytes 0.82% and 3.69%, under the toolkit's 10% warning.
-  Pinned in `tests/test_clackamas_volatile_patterns.py`. The baselines of the other 101 Clackamas
+  Pinned in `tests/test_clackamas_volatile_patterns.py`. Both tempered dots also stop at `<article`
+  and `</article>`, so a widget missing its `</table>` or a block missing its `</section>` cannot
+  swallow the code text that follows (tests use adversarial pages and fail an untempered or greedy
+  pattern); the bytes removed on the 193 snapshots are identical to before the tightening.
+  The baselines of the other 101 Clackamas
   sources were NOT moved: that is a drift-pass action, left for the owner's next run.
 
 ### Fixed
 - 2026-12-03 — `src/ingest_counties.py`: a `--refetch` left the committed `_meta/snapshots/<id>.txt`
   at the old text while the document body took the new one (the fetcher writes the raw bytes
   first, so the toolkit saw them as unchanged). Found re-ingesting `clackamas-code-title2`; the
-  stale `.txt` now goes before `record_snapshot` runs. Any earlier `--refetch` that changed a
-  source may have left the same disagreement; not re-measured here.
+  stale `.txt` now goes before `record_snapshot` runs. Re-measured whether any earlier
+  `--refetch` left the same disagreement: for every one of the 3,341 documents (none a stub, all with a committed `.txt`) the frontmatter `source_sha256` equals
+  the sha256 of the whitespace-normalized committed `.txt`, the comparison the provenance
+  validator makes. None disagrees.
 
 ## [Unreleased] — Yamhill and Curry recovered
 

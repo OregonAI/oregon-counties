@@ -14,8 +14,8 @@ What this pins:
 
 Two real Clackamas pages are committed under tests/fixtures/ so (i) and (ii) always run.
 (i) and (iii) over the whole corpus need the raw snapshots, which are gitignored (hash-only
-policy); they run after `python3 src/ingest_counties.py --only <county> --refetch` and are
-skipped, loudly, where the raw files are absent.
+policy). Point RAW_SNAPSHOT_DIR at a checkout that holds them; where they are absent these
+tests are skipped. Never restore them by re-fetching: that moves every baseline.
 """
 from __future__ import annotations
 
@@ -124,10 +124,87 @@ def test_an_amended_section_still_changes_the_hash() -> None:
     assert content_hash(raw, "html", PATTERNS) != content_hash(changed, "html", PATTERNS)
 
 
-needs_raw = pytest.mark.skipif(
-    len(_snapshots("clackamas-")) != 102,
-    reason="raw Clackamas HTML snapshots are gitignored; run "
-           "`python3 src/ingest_counties.py --only clackamas --refetch` to restore them")
+# --- Bounding: a page that lacks the closing markup must not lose code text ------------------
+# Review of #128, finding 5. The patterns are forward-only, so they cannot reach back into the
+# code body, but a widget missing its `</table>` or a block missing its `</section>` used to let
+# the tempered dot run on into the next `field-content` div or `<table>` inside the code
+# `<article>`. `<article` / `</article>` now stop it. Each case lists text that must survive.
+LAW_DIV = b'<div class="field-content"><p>Section 1.01 Text of law.</p></div>'
+LAW_TABLE = b"<table><tr><td>Sec 2 law text</td></tr></table>"
+EVENTS_H = b'<h3><a href="/events?dept=1">Related Events</a></h3>'
+
+
+def _adversarial() -> dict[str, tuple[bytes, list[str], str]]:
+    """name -> (page, text that must survive, which pattern it targets: 'footer' or 'events')."""
+    return {
+        "A footer, no field-content div before </section>": (
+            b"<section><h4>ELECTED OFFICIALS</h4><p>names</p></section><article>"
+            + LAW_DIV + b"</article>", ["Section 1.01 Text of law."], "footer"),
+        "B footer, </section> missing, code field-content div after": (
+            b"<div><h4>ELECTED OFFICIALS</h4><p>names</p></div><article>"
+            + LAW_DIV + b"</article>", ["Section 1.01 Text of law."], "footer"),
+        "C events, no </table>, code table later in the same section": (
+            b"<section>" + EVENTS_H + b"<p>No events</p><article>" + LAW_TABLE
+            + b"</article></section>", ["Sec 2 law text"], "events"),
+        "D events, no </table> and no </section>": (
+            b"<div>" + EVENTS_H + b"<p>No events</p></div><article>" + LAW_TABLE
+            + b"</article>", ["Sec 2 law text"], "events"),
+        "G events, complete widget, a second table follows in the same section": (
+            b"<section>" + EVENTS_H + b"<table><tr><td>event</td></tr></table>"
+            b"<p>Keep this paragraph.</p>" + LAW_TABLE + b"</section>",
+            ["Keep this paragraph.", "Sec 2 law text"], "events"),
+        "H footer, complete block, a second field-content div follows in the same section": (
+            b'<section><h4>ELECTED OFFICIALS</h4><div class="field-content"><p>names</p></div>'
+            b'<p>Keep this paragraph.</p>' + LAW_DIV + b"</section>",
+            ["Keep this paragraph.", "Section 1.01 Text of law."], "footer"),
+    }
+
+
+def _survivors_intact(pattern: re.Pattern, kind: str) -> bool:
+    for page, keep, target in _adversarial().values():
+        if target != kind:
+            continue
+        text = _text(normalize_volatile(page, [pattern]))
+        if not all(k in text for k in keep):
+            return False
+    return True
+
+
+def test_a_block_missing_its_closing_markup_cannot_swallow_code_text() -> None:
+    for name, (page, keep, kind) in _adversarial().items():
+        text = _text(normalize_volatile(page, PATTERNS))
+        for k in keep:
+            assert k in text, f"{name} ({kind}): lost {k!r}"
+
+
+def test_complete_blocks_are_still_removed_in_the_adversarial_shapes() -> None:
+    names, tail = (b"<h4>ELECTED OFFICIALS</h4>" b'<div class="field-content"><p>Sheriff X</p></div>'), b"</section>"
+    assert b"Sheriff X" not in normalize_volatile(b"<section>" + names + tail, PATTERNS)
+    widget = EVENTS_H + b"<table><tr><td>Hearing Y</td></tr></table>"
+    assert b"Hearing Y" not in normalize_volatile(b"<section>" + widget + tail, PATTERNS)
+
+
+@pytest.mark.parametrize("kind", ["footer", "events"])
+def test_the_real_pattern_passes_and_untempered_or_greedy_mutants_fail(kind: str) -> None:
+    """The bounding is only pinned if a pattern that lost it would fail these pages."""
+    real = FOOTER_RE if kind == "footer" else EVENTS_RE
+    src = real.pattern.decode()
+    token = r"(?:(?!</section>|</?article).)"
+    assert token in src, "the tempered token is gone: the pattern is no longer bounded"
+    assert _survivors_intact(real, kind)
+    untempered = re.compile(src.replace(token, ".").encode(), re.S)
+    greedy = re.compile(src.replace("*?", "*").encode(), re.S)
+    assert "*?" in src and untempered.pattern != real.pattern
+    assert not _survivors_intact(untempered, kind), "untempered mutant would pass"
+    assert not _survivors_intact(greedy, kind), "greedy mutant would pass"
+
+
+_SKIP_REASON = ("raw HTML/XML snapshots are gitignored; set RAW_SNAPSHOT_DIR to a checkout "
+                "that holds them (do not re-fetch to restore them)")
+needs_raw = pytest.mark.skipif(len(_snapshots("clackamas-")) != 102, reason=_SKIP_REASON)
+needs_all_raw = pytest.mark.skipif(
+    len(_snapshots("clackamas-")) != 102 or len(_snapshots("clackamas-", other=True)) != 91,
+    reason=_SKIP_REASON + "; the 91 non-Clackamas files are needed too")
 
 
 @needs_raw
@@ -139,10 +216,9 @@ def test_every_clackamas_page_has_the_footer_and_91_have_the_events_widget() -> 
                if "Related Events" not in _raw(p).decode()) == 0
 
 
-@needs_raw
+@needs_all_raw
 def test_no_other_county_html_or_xml_source_matches_either_pattern() -> None:
     others = _snapshots("clackamas-", other=True)
-    assert others, "no non-Clackamas HTML/XML snapshots present to test against"
     matched = [p.name for p in others
                if any(pat.search(_raw(p)) for pat in (FOOTER_RE, EVENTS_RE))]
     assert matched == []
