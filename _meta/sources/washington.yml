@@ -14,8 +14,7 @@ crawl:
     in the corpus (128: Benton 52, Union 46, Washington 30) failed with HTTP 403, and on 2026-12-03 the
     #127 investigation''s probes of one Benton and one Union CodesContent URL (Washington was not probed
     that day) each got a Cloudflare managed challenge (HTTP 403, cf-mitigated: challenge, a "Just a moment..."
-    page). Not established: when it began, whether it is specific to our agent, or who set it. It is evidence
-    about the vendor''s front door, not about the county''s law and not about us. Decision stays ''proceed'';
+    page). Not established: when the challenge began, whether it is specific to our agent, or who set it. access-failures.json, the run record kept in this repo, lists all 30 of these sources as failing in every scheduled run since 2026-11-01 (2 consecutive runs); it does not record the error kind of the earlier runs, so no cause is claimed for them. This is evidence about the vendor''s front door, not about the county''s law. Decision stays ''proceed'';
     vendor contact and policy are the owner''s call (OregonAI/oregon-counties#127).'
   hosts:
   - host: library.municode.com

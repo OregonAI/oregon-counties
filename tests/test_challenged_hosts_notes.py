@@ -62,3 +62,34 @@ def test_the_municode_api_host_note_is_dated_not_current() -> None:
     for g in ("benton", "union", "washington"):
         host = next(h for h in _yaml_crawl(g)["hosts"] if h["host"] == "api.municode.com")
         assert "2026-12-02" in host["notes"] and "challenge" in host["notes"].lower(), g
+
+
+def test_the_basis_makes_no_claim_about_whether_we_were_targeted() -> None:
+    # The same sentence says "Not established: ... whether it is specific to our agent", so a
+    # later "not about us" contradicts it (review of #128, finding 1).
+    for g in GROUPS:
+        assert "about us" not in _yaml_crawl(g)["basis"].lower(), g
+
+
+def test_the_union_api_host_note_agrees_with_its_verification_date() -> None:
+    # union.yml says it was verified 2026-08-01; the note copied Benton's 2026-07-31 (finding 2).
+    crawl = _yaml_crawl("union")
+    host = next(h for h in crawl["hosts"] if h["host"] == "api.municode.com")
+    assert "2026-08-01" in crawl["basis"]
+    assert "through 2026-08-01" in host["notes"] and "2026-07-31" not in host["notes"]
+
+
+def test_basis_cites_the_recorded_first_failure_date_of_every_source() -> None:
+    # access-failures.json is the repo's own record (read only here). The note states what it
+    # records, since when, and cites the file; it claims no cause (finding 7).
+    import json
+    recorded = json.loads((ROOT / "access-failures.json").read_text())["sources"]
+    for g in GROUPS:
+        mine = [s for s in recorded if s["group"] == g]
+        assert mine, g
+        dates = {s["first_failed_at"] for s in mine}
+        assert len(dates) == 1, (g, dates)
+        basis = _yaml_crawl(g)["basis"]
+        assert "access-failures.json" in basis, g
+        assert dates.pop() in basis, g
+        assert str(len(mine)) in basis, g
