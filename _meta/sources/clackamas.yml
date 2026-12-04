@@ -28,7 +28,7 @@ sources:
   url: https://www.clackamas.us/code/title2
   family: code
   format: html
-  sha256: "ce5af0d9b3e0933bef682f5fb0ec24b537ca06f6d4ebd9767ea8d6709b37e06c"
+  sha256: "f8b531b35d4c8ac46f6cda6e21ee4e9c978db6a5b147ec5a7016420d2a02e520"
   title: Title2
   last_checked: '2026-07-31'
 - id: clackamas-code-title3
