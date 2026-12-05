@@ -53,6 +53,22 @@ Repo-curation dates only — official effective dates live in frontmatter.
   since-date and a patterned "now" hash.
 
 ### Fixed
+- 2026-12-05 — `src/ingest_counties.py` adopts `record_snapshot(previous_content_hash=)` from
+  corpus-toolkit v1.40.0 (MIGRATION, Shape B). This corpus keeps no raw files, so a fresh checkout
+  had none on disk and every ingest read as a fetch of new bytes: `retrieved` advanced and the
+  `.txt` was rewritten even when the page had not changed. The previous value is the Fetcher's
+  hash of a raw file if one is on disk, else the source's manifest `sha256` (the `content_hash`
+  that ingest itself stores). `retrieved` now follows `record_snapshot`'s `fresh`: identical bytes
+  and a change the detector hash ignores (markup, a `volatile_patterns` block such as the Clackamas
+  footer) move nothing; changed bytes advance `retrieved`, replace the text, and the toolkit drops
+  the stale `.txt` itself. Kept: the old "delete the `.txt` after a fetch" step for a source with no
+  recorded baseline (7 today), and a fallback to the fetch for a source whose manifest `sha256`
+  equals its `source_sha256` when the toolkit refuses it as the wrong kind (126 sources carry that
+  coincidence today). No document text changed and nothing was fetched; the 2026-12-03 Clackamas
+  baselines (hashed before the patterns) still read as changed on the next ingest, as before.
+  Tests: `tests/test_ingest_previous_content_hash.py`. Open for the owner: 3,433 of the 3,440
+  recorded baselines were seeded by the detector on 2026-08-25 or moved by a 2026-10-01 triage
+  commit, after their last ingest, so a real change in between reads as unchanged; see the PR.
 - 2026-12-03 — `src/ingest_counties.py`: a `--refetch` left the committed `_meta/snapshots/<id>.txt`
   at the old text while the document body took the new one (the fetcher writes the raw bytes
   first, so the toolkit saw them as unchanged). Found re-ingesting `clackamas-code-title2`; the
