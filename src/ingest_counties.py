@@ -616,6 +616,41 @@ def frontmatter_for(*, jurisdiction, sid, title, doc_type, citation, authority_l
     }
 
 
+def _record(config, sid: str, raw: bytes, fmt: str, text: str, snap: pathlib.Path, got,
+            src: dict):
+    """`record_snapshot` for one fetched source, with what this corpus held before the fetch
+    (corpus-toolkit MIGRATION, v1.40.0). Returns `(recorded, fresh)`.
+
+    The previous hash is the Fetcher's hash of a raw file that was on disk, else the manifest
+    `sha256` -- the detector hash (`content_hash`) that ingest itself stores. Given one,
+    `fresh` is the toolkit's and the stale `.txt` is the toolkit's to drop.
+
+    Without one (the empty baseline of a source never ingested) the fetch is all there is to
+    go on, and the old clean-up stays: `fetch.snapshot` has already written the raw bytes, so
+    `record_snapshot` would see them as unchanged and keep an existing `.txt`, leaving the
+    committed text (what `source_sha256` hashes) behind the document body (found
+    re-ingesting clackamas-code-title2, #128).
+
+    One stored value is refused by the toolkit: for an HTML page whose extracted text is the
+    detector's text, and for 90 PDFs, the manifest `sha256` equals the document's
+    `source_sha256`. When the detector hash then moved and the extracted text did not,
+    `record_snapshot` takes the value for the text hash and raises `ValueError` before writing
+    anything. That source falls back to the fetch, as it did before."""
+    raw_fetched = got[1]
+    previous = getattr(got, "previous_content_hash", None) or src.get("sha256") or None
+    if previous:
+        try:
+            recorded = record_snapshot(config, sid, raw, fmt, text,
+                                       previous_content_hash=previous)
+            return recorded, recorded.fresh
+        except ValueError as e:
+            if "previous_content_hash" not in str(e):
+                raise
+    if raw_fetched:
+        snap.with_suffix(".txt").unlink(missing_ok=True)
+    return record_snapshot(config, sid, raw, fmt, text), raw_fetched
+
+
 def ingest_county(slug: str, config, refetch: bool = False, limit: int | None = None,
                   profile: dict | None = None) -> int:
     group_path = SOURCES / f"{slug}.yml"
@@ -648,7 +683,8 @@ def ingest_county(slug: str, config, refetch: bool = False, limit: int | None = 
         sid, family = src["id"], src["family"]
         try:
             snap = SNAPSHOTS / f"{sid}.{src['format']}"
-            raw, fresh = fetch.snapshot(src["url"], snap, refetch)
+            got = fetch.snapshot(src["url"], snap, refetch)
+            raw = got[0]
             fmt = fetch.sniff(raw, src["format"])
             if fmt in fetch.UNSUPPORTED:
                 raise ValueError(f"{fmt.upper()} file, not a document this corpus can read "
@@ -676,14 +712,7 @@ def ingest_county(slug: str, config, refetch: bool = False, limit: int | None = 
             # The toolkit writes <sid>.txt, hashes both ways and moves this source's drift
             # baseline in the group file (ADR-0016). The in-memory record follows so the
             # whole-file rewrite below carries the same value.
-            if fresh:
-                # `fetch.snapshot` has already written the raw bytes, so `record_snapshot`
-                # sees them as unchanged and keeps an existing `.txt` -- leaving the committed
-                # text (what `source_sha256` hashes) behind the document body on every
-                # refetch. Dropping it makes the toolkit write the text just extracted
-                # (found re-ingesting clackamas-code-title2, #128).
-                snap.with_suffix(".txt").unlink(missing_ok=True)
-            recorded = record_snapshot(config, sid, raw, fmt, text)
+            recorded, fresh = _record(config, sid, raw, fmt, text, snap, got, src)
             src["sha256"] = recorded.content_hash
 
             doc_dir = COUNTIES / f"{slug}-county" / family
