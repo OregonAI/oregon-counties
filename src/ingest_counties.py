@@ -19,6 +19,7 @@ capability.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import pathlib
@@ -34,7 +35,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from corpus_toolkit import config as config_mod          # noqa: E402
 from corpus_toolkit.documents import write_document      # noqa: E402
-from corpus_toolkit.repo import parse_frontmatter         # noqa: E402
+from corpus_toolkit.repo import content_hash, normalize_ws, parse_frontmatter         # noqa: E402
 from corpus_toolkit.sources.snapshots import record_snapshot  # noqa: E402
 from src import extract, fetch                           # noqa: E402
 from src import link_citations                           # noqa: E402
@@ -616,6 +617,26 @@ def frontmatter_for(*, jurisdiction, sid, title, doc_type, citation, authority_l
     }
 
 
+def _refused_as_text_hash(config, raw: bytes, fmt: str, text: str, previous: str) -> bool:
+    """Would `record_snapshot` refuse `previous` as the `source_sha256` of `text`?
+
+    The toolkit raises when `previous` differs from the detector hash of `raw` AND equals the
+    plain sha256 of the bytes or the `source_sha256` of the text being recorded (its rule: the
+    normalised text when that is 200 characters or more, else the bytes). That is a false
+    positive for this corpus: for HTML whose extracted text is the detector's text, and for
+    PDFs where pypdf and `pdftotext -layout` normalise to one string, a genuine `content_hash`
+    equals the text hash (every such source was checked against its document when this was
+    written). It only matters when the detector hash moved and the text did not. The toolkit
+    gives no typed signal or opt-out for it (a defect to be filed upstream), so the same test
+    is made here, before the call, and nothing is matched on the error message."""
+    if previous == content_hash(raw, fmt, config.volatile_patterns):
+        return False
+    plain = hashlib.sha256(raw).hexdigest()
+    norm = normalize_ws(text)
+    of_text = hashlib.sha256(norm.encode("utf-8")).hexdigest() if len(norm) >= 200 else plain
+    return previous in (plain, of_text)
+
+
 def _record(config, sid: str, raw: bytes, fmt: str, text: str, snap: pathlib.Path, got,
             src: dict):
     """`record_snapshot` for one fetched source, with what this corpus held before the fetch
@@ -623,29 +644,33 @@ def _record(config, sid: str, raw: bytes, fmt: str, text: str, snap: pathlib.Pat
 
     The previous hash is the Fetcher's hash of a raw file that was on disk, else the manifest
     `sha256` -- the detector hash (`content_hash`) that ingest itself stores. Given one,
-    `fresh` is the toolkit's and the stale `.txt` is the toolkit's to drop.
+    `fresh` is the toolkit's. A malformed value raises (`ValueError`) and fails the source.
 
-    Without one (the empty baseline of a source never ingested) the fetch is all there is to
-    go on, and the old clean-up stays: `fetch.snapshot` has already written the raw bytes, so
-    `record_snapshot` would see them as unchanged and keep an existing `.txt`, leaving the
-    committed text (what `source_sha256` hashes) behind the document body (found
-    re-ingesting clackamas-code-title2, #128).
+    `fresh` is the detector's view, and the detector ignores some of what the extractor sees
+    (a `volatile_patterns` block such as the Clackamas footer, markup), and an extractor may
+    change between runs. The document body is always written from the text extracted now, and
+    the toolkit keeps a committed `.txt` that it judged unchanged. So when the `.txt` it kept
+    differs (whitespace aside, which the text hash ignores) from the text being written, the
+    detector's `unchanged` is not the whole truth: the `.txt` is dropped and recorded again,
+    and the source reads as fresh, so the body, `.txt`, `source_sha256` and `retrieved` always
+    describe the same text.
 
-    One stored value is refused by the toolkit: for an HTML page whose extracted text is the
-    detector's text, and for 90 PDFs, the manifest `sha256` equals the document's
-    `source_sha256`. When the detector hash then moved and the extracted text did not,
-    `record_snapshot` takes the value for the text hash and raises `ValueError` before writing
-    anything. That source falls back to the fetch, as it did before."""
-    raw_fetched = got[1]
+    Falls back to the fetch (`raw_fetched`, the old clean-up of the `.txt`) when there is no
+    baseline to pass (a source never ingested; `fetch.snapshot` has already written the raw
+    bytes, so `record_snapshot` would see them as unchanged and keep a stale `.txt`, found
+    re-ingesting clackamas-code-title2, #128) and when the baseline is one the toolkit would
+    refuse as the text hash (`_refused_as_text_hash`)."""
+    _, raw_fetched = got
     previous = getattr(got, "previous_content_hash", None) or src.get("sha256") or None
-    if previous:
-        try:
-            recorded = record_snapshot(config, sid, raw, fmt, text,
-                                       previous_content_hash=previous)
-            return recorded, recorded.fresh
-        except ValueError as e:
-            if "previous_content_hash" not in str(e):
-                raise
+    if previous and not _refused_as_text_hash(config, raw, fmt, text, previous):
+        recorded = record_snapshot(config, sid, raw, fmt, text, previous_content_hash=previous)
+        if recorded.fresh:
+            return recorded, True
+        committed = snap.with_suffix(".txt")
+        if (not committed.is_file()
+                or normalize_ws(committed.read_text(encoding="utf-8")) == normalize_ws(text)):
+            return recorded, False
+        raw_fetched = True
     if raw_fetched:
         snap.with_suffix(".txt").unlink(missing_ok=True)
     return record_snapshot(config, sid, raw, fmt, text), raw_fetched
@@ -684,7 +709,7 @@ def ingest_county(slug: str, config, refetch: bool = False, limit: int | None = 
         try:
             snap = SNAPSHOTS / f"{sid}.{src['format']}"
             got = fetch.snapshot(src["url"], snap, refetch)
-            raw = got[0]
+            raw, _ = got
             fmt = fetch.sniff(raw, src["format"])
             if fmt in fetch.UNSUPPORTED:
                 raise ValueError(f"{fmt.upper()} file, not a document this corpus can read "
