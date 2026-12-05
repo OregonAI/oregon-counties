@@ -4,6 +4,37 @@ Keep a Changelog format; ISO dates. Change types: Added, Source-Updated,
 Superseded, Repealed, Removed, Verified, Fixed, Security.
 Repo-curation dates only — official effective dates live in frontmatter.
 
+## [Unreleased] — Ingest adopts previous_content_hash
+
+### Fixed
+- 2026-12-05 — `src/ingest_counties.py` passes `record_snapshot(previous_content_hash=)`
+  (corpus-toolkit v1.40.0, MIGRATION Shape B). This corpus keeps no raw files, so a fresh checkout
+  had none on disk and every ingest read as new bytes: `retrieved` advanced and the `.txt` was
+  rewritten for pages that had not changed. The previous value is the Fetcher's hash of a raw file
+  if one is on disk, else the source's manifest `sha256` (the `content_hash` ingest stores), and
+  `retrieved` follows `record_snapshot`'s `fresh`. Identical bytes, and markup the detector hash
+  ignores, move nothing.
+- 2026-12-05 — A change the detector hash ignores but the extractor sees (the Clackamas footer
+  `volatile_patterns` block, a baseline the detector seeded from a newer page than the committed
+  text, an extractor that gives different text from the same bytes) moves the document body. The
+  `.txt`, `source_sha256` and `retrieved` now move with it: when the toolkit keeps a committed
+  `.txt` whose text (whitespace aside) differs from the text being written, ingest drops it and
+  records again, and `retrieved` advances. Body, `.txt`, `source_sha256` and `retrieved` always
+  describe one text.
+- 2026-12-05 — The toolkit refuses a previous hash that equals the `source_sha256` of the text
+  being recorded when the detector hash moved and the text did not. For some sources a genuine
+  `content_hash` equals that text hash, so ingest decides before the call whether the stored value
+  would be refused and, if so, does not pass it: the source falls back to the fetch (as before)
+  and the text is rewritten, unchanged. Every other `ValueError`, such as a malformed manifest
+  hash, fails the source. The same fallback covers Clackamas sources whose baseline the detector
+  seeded on 2026-08-25 (before the 2026-12-03 patterns) while the page is unchanged, and the old
+  `.txt` clean-up stays for a source with no recorded baseline. The false positive is a toolkit
+  defect to be filed upstream. No document text changed and nothing was fetched.
+  Tests: `tests/test_ingest_previous_content_hash.py` (HTML and PDF, through `ingest_county`).
+  Open for the owner, not in this change: baselines that do not describe the bytes the corpus
+  holds (re-baselining offline from the held raw files), and pinning `pypdf` (a different version
+  extracts different text from the same PDFs).
+
 ## [Unreleased] — Follow-ups from #127 (oregon-counties#128)
 
 ### Source-Updated
@@ -53,22 +84,6 @@ Repo-curation dates only — official effective dates live in frontmatter.
   since-date and a patterned "now" hash.
 
 ### Fixed
-- 2026-12-05 — `src/ingest_counties.py` adopts `record_snapshot(previous_content_hash=)` from
-  corpus-toolkit v1.40.0 (MIGRATION, Shape B). This corpus keeps no raw files, so a fresh checkout
-  had none on disk and every ingest read as a fetch of new bytes: `retrieved` advanced and the
-  `.txt` was rewritten even when the page had not changed. The previous value is the Fetcher's
-  hash of a raw file if one is on disk, else the source's manifest `sha256` (the `content_hash`
-  that ingest itself stores). `retrieved` now follows `record_snapshot`'s `fresh`: identical bytes
-  and a change the detector hash ignores (markup, a `volatile_patterns` block such as the Clackamas
-  footer) move nothing; changed bytes advance `retrieved`, replace the text, and the toolkit drops
-  the stale `.txt` itself. Kept: the old "delete the `.txt` after a fetch" step for a source with no
-  recorded baseline (7 today), and a fallback to the fetch for a source whose manifest `sha256`
-  equals its `source_sha256` when the toolkit refuses it as the wrong kind (126 sources carry that
-  coincidence today). No document text changed and nothing was fetched; the 2026-12-03 Clackamas
-  baselines (hashed before the patterns) still read as changed on the next ingest, as before.
-  Tests: `tests/test_ingest_previous_content_hash.py`. Open for the owner: 3,433 of the 3,440
-  recorded baselines were seeded by the detector on 2026-08-25 or moved by a 2026-10-01 triage
-  commit, after their last ingest, so a real change in between reads as unchanged; see the PR.
 - 2026-12-03 — `src/ingest_counties.py`: a `--refetch` left the committed `_meta/snapshots/<id>.txt`
   at the old text while the document body took the new one (the fetcher writes the raw bytes
   first, so the toolkit saw them as unchanged). Found re-ingesting `clackamas-code-title2`; the
