@@ -1,0 +1,50 @@
+"""OregonAI/oregon-counties#136: a manifest baseline is the detector hash of the bytes the
+mirror holds (ADR-0016).
+
+128 baselines were written by the change detector's seed on 2026-08-25 from the live page of
+that day, not from the bytes ingested on 2026-07-31. Clackamas (101), Crook (11), Marion (9),
+Washington (4) and Multnomah (3) therefore described a later version of the source than the
+text mirrored here, and the drift detector compared live pages with the wrong thing.
+
+This checks, for every source whose raw bytes are held, that `sha256` is
+`content_hash(raw, format, volatile_patterns, watch)`, the hash the detector computes. Raw files
+are gitignored (hash-only policy); point RAW_SNAPSHOT_DIR at a checkout that holds them. Where
+they are absent the test is skipped. Never restore them by re-fetching: that moves every baseline.
+"""
+from __future__ import annotations
+
+import os
+import pathlib
+
+import pytest
+import yaml
+
+from corpus_toolkit import config as config_mod
+from corpus_toolkit.repo import content_hash
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SNAPSHOTS = pathlib.Path(os.environ.get("RAW_SNAPSHOT_DIR", ROOT / "_meta" / "snapshots"))
+PATTERNS = config_mod.load(ROOT / "_meta" / "corpus.yml").volatile_patterns
+
+# Re-ingested after the held raw file was written, so the held bytes are OLDER than the baseline
+# and the baseline is correct: clackamas-code-title2 was re-ingested 2026-12-03 (#128) and its
+# baseline written by that ingest; the raw of that fetch was not kept.
+RAW_OLDER_THAN_BASELINE = {"clackamas-code-title2"}
+
+
+def _sources():
+    for group in sorted((ROOT / "_meta" / "sources").glob("*.yml")):
+        for src in yaml.safe_load(group.read_text(encoding="utf-8")).get("sources") or []:
+            yield group.stem, src
+
+
+def test_every_baseline_with_held_raw_equals_the_detector_hash_of_it():
+    held = [(g, s) for g, s in _sources()
+            if s.get("sha256") and (SNAPSHOTS / f"{s['id']}.{s['format']}").is_file()]
+    if not held:
+        pytest.skip("raw snapshots not held here; set RAW_SNAPSHOT_DIR")
+    wrong = [f"{g}/{s['id']}" for g, s in held
+             if s["id"] not in RAW_OLDER_THAN_BASELINE
+             and content_hash((SNAPSHOTS / f"{s['id']}.{s['format']}").read_bytes(),
+                              s["format"], PATTERNS, s.get("watch")) != s["sha256"]]
+    assert not wrong, f"{len(wrong)} baseline(s) do not describe the held bytes: {wrong[:5]}"
