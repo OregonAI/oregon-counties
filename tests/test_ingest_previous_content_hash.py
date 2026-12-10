@@ -117,7 +117,7 @@ def test_the_stored_baseline_is_the_detector_hash(env) -> None:
     """What ingest stores for a source is `content_hash` of the bytes under this corpus's
     volatile_patterns -- the kind `previous_content_hash` takes. (For an HTML page whose
     extracted text is the detector's own text it also equals `source_sha256`; that overlap is
-    what `test_baseline_that_equals_the_text_hash_is_not_passed` is about.)"""
+    what `test_baseline_that_equals_the_text_hash_is_read_as_a_change_when_the_detector_hash_moved` is about.)"""
     assert env.sha() == content_hash(OLD, "html", CFG.volatile_patterns)
 
 
@@ -320,12 +320,13 @@ def stubbed_env(tmp_path, monkeypatch, baseline: str | None):
     return e
 
 
-def test_baseline_that_equals_the_text_hash_falls_back_to_the_fetch(tmp_path, monkeypatch) -> None:
-    """126 committed sources have a manifest `sha256` equal to the document's `source_sha256`,
-    so the kind cannot be told from the plain one. `record_snapshot` raises on that value when
-    the detector hash moved and the extracted text did not (a toolkit false positive on a value
-    that really is a content_hash, to be filed upstream). Ingest does not pass it then: the
-    source reads as fetched, retrieved advances, and the text is the same."""
+def test_baseline_that_equals_the_text_hash_is_read_as_a_change_when_the_detector_hash_moved(
+        tmp_path, monkeypatch) -> None:
+    """126 committed sources have a manifest `sha256` equal to the document's `source_sha256`
+    (both hash the same text), so a genuine baseline can look like the text hash. Since
+    corpus-toolkit v1.40.1 (#246) the toolkit takes it as the previous state: when the detector
+    hash moved and the extracted text did not, the source reads as changed, retrieved advances,
+    and the text is the same. Nothing raises and ingest passes the value straight through."""
     e = stubbed_env(tmp_path, monkeypatch, None)
     e.served = page("Section 2.05.050 Classification Plan.", b"<p>Menu Home Contact</p>")
     assert content_hash(e.served, "html", CFG.volatile_patterns) != e.fm()["source_sha256"]
@@ -334,7 +335,18 @@ def test_baseline_that_equals_the_text_hash_falls_back_to_the_fetch(tmp_path, mo
     e.assert_agree(TODAY)
 
 
-def test_baseline_that_equals_the_text_hash_and_still_matches_is_passed(tmp_path, monkeypatch) -> None:
+def test_baseline_that_equals_the_plain_sha256_is_read_as_a_change(tmp_path, monkeypatch) -> None:
+    """The other value v1.40.0 refused: the plain sha256 of the bytes. It is not the detector
+    hash of an HTML page, so the page reads as changed; it does not raise."""
+    plain = hashlib.sha256(OLD).hexdigest()
+    assert plain != content_hash(OLD, "html", CFG.volatile_patterns)
+    e = stubbed_env(tmp_path, monkeypatch, plain)
+    assert e.ingest(profile=STUB) == 0
+    assert e.sha() == content_hash(OLD, "html", CFG.volatile_patterns)
+    e.assert_agree(TODAY)
+
+
+def test_baseline_that_equals_the_text_hash_and_still_matches_moves_nothing(tmp_path, monkeypatch) -> None:
     """The same coincidence with the detector hash unmoved is a genuine baseline: nothing moves."""
     e = stubbed_env(tmp_path, monkeypatch, content_hash(OLD, "html", CFG.volatile_patterns))
     before = (e.doc.read_bytes(), e.txt.read_bytes())
@@ -345,8 +357,7 @@ def test_baseline_that_equals_the_text_hash_and_still_matches_is_passed(tmp_path
 
 @pytest.mark.parametrize("bad", ["ABCDEF" + "0" * 58, "not-a-hash", "0" * 63 + "g"])
 def test_a_malformed_baseline_fails_the_source(tmp_path, monkeypatch, capsys, bad) -> None:
-    """Only the one refused-as-the-text-hash value falls back; a malformed manifest hash is a
-    real error and must fail the source, not be absorbed (a widened `except` would pass it)."""
+    """A malformed manifest hash is a real error and must fail the source, not be absorbed."""
     e = stubbed_env(tmp_path, monkeypatch, bad)
     before = (e.doc.read_bytes(), e.txt.read_bytes())
     capsys.readouterr()

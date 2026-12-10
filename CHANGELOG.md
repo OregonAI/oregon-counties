@@ -7,6 +7,14 @@ Repo-curation dates only — official effective dates live in frontmatter.
 ## [Unreleased] — Pin pypdf and re-baseline the seeded baselines (#136)
 
 ### Fixed
+- 2026-12-10 — `_refused_as_text_hash` removed from `src/ingest_counties.py`; `_record` passes the
+  previous hash straight to `record_snapshot`. It sidestepped corpus-toolkit v1.40.0's refusal of a
+  baseline equal to the plain sha256 or the text's `source_sha256`; v1.40.1 (corpus-toolkit#246)
+  withdrew that refusal and only a malformed hash raises. Over the 3,431 sources with a manifest
+  `sha256` and a held raw file, none has a baseline that differs from `content_hash` yet equals the
+  plain or text hash, so no baseline, document or ingest outcome changes. Tests: the sidestep-only
+  test is rewritten to prove the changed/unchanged decision for both kinds of previous hash
+  (`tests/test_ingest_previous_content_hash.py`). No document, snapshot or manifest change.
 - 2026-12-09 — `pypdf` is pinned to 6.14.2 in `requirements.txt`, the version every committed
   PDF-derived text was extracted with (installed on the ingest machine 2026-07-26, before the
   2026-07-31 ingest). From the held raw PDFs, 6.14.2 reproduces all 310 sampled non-OCR documents'
