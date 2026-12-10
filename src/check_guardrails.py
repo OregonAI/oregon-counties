@@ -11,6 +11,7 @@ placement, and every rule below is about MEANING.
     3  absence claims      "this county publishes none" must be backed by the survey.
     4  heading truncation  a `## ` at column zero silently eats the rest of a document.
     5  draft text          a redline published as adopted law is the worst error here.
+    6  pypdf pin           the committed text was extracted with one pypdf; another differs.
 
 Run: python3 src/check_guardrails.py [--verbose]
 """
@@ -100,11 +101,41 @@ def stray_headings(body: str) -> list[str]:
             if re.match(r"^## \S", ln) and not ln.startswith(LEGIT_TRAILING)]
 
 
+def pypdf_pin_problems(requirements: str, installed: str | None) -> list[str]:
+    """Guardrail 6 (#136). `requirements.txt` must pin pypdf with `==`, and the pypdf that is
+    installed must be that version.
+
+    Why: every PDF-derived document was extracted with pypdf 6.14.2. pypdf 7.2.0 extracts
+    different text from the same bytes ("S tatement" for "Statement") for most of them, so an
+    unpinned or drifted install makes a re-ingest rewrite the text, its hashes and `retrieved`
+    although no source changed. Moving the pin means re-extracting the corpus in one reviewed
+    PR. CI runs this after `pip install -r requirements.txt`, so a pin that is not honoured
+    there fails here."""
+    pins = [m.group(1) for ln in requirements.splitlines()
+            if (m := re.fullmatch(r"\s*pypdf\s*==\s*([^\s#;]+)\s*(?:#.*)?", ln))]
+    if not pins:
+        return ["requirements.txt does not pin pypdf with '==': the committed text was "
+                "extracted with one pypdf version and another extracts it differently (#136)"]
+    if installed != pins[0]:
+        return [f"pypdf {installed} is installed but requirements.txt pins {pins[0]}: the "
+                f"installed extractor would write different text for the same PDFs (#136)"]
+    return []
+
+
 def check(verbose: bool = False) -> list[str]:
     config = config_mod.load(ROOT / "_meta" / "corpus.yml")
     registry, survey = load_registry(), load_survey()
     problems: list[str] = []
     n = 0
+
+    # 6 — extractor pin. Not per document: one rule for the whole corpus.
+    try:
+        import pypdf                     # the version that would extract, not package metadata
+        installed = pypdf.__version__
+    except ImportError:
+        installed = None
+    problems += pypdf_pin_problems(
+        (ROOT / "requirements.txt").read_text(encoding="utf-8"), installed)
 
     for path in content_files(config):
         n += 1
