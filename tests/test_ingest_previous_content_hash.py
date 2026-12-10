@@ -117,7 +117,7 @@ def test_the_stored_baseline_is_the_detector_hash(env) -> None:
     """What ingest stores for a source is `content_hash` of the bytes under this corpus's
     volatile_patterns -- the kind `previous_content_hash` takes. (For an HTML page whose
     extracted text is the detector's own text it also equals `source_sha256`; that overlap is
-    what `test_baseline_that_equals_the_text_hash_is_read_as_a_change_when_the_detector_hash_moved` is about.)"""
+    what the text-hash baseline tests below are about.)"""
     assert env.sha() == content_hash(OLD, "html", CFG.volatile_patterns)
 
 
@@ -322,8 +322,8 @@ def stubbed_env(tmp_path, monkeypatch, baseline: str | None):
 
 def test_baseline_that_equals_the_text_hash_is_read_as_a_change_when_the_detector_hash_moved(
         tmp_path, monkeypatch) -> None:
-    """126 committed sources have a manifest `sha256` equal to the document's `source_sha256`
-    (both hash the same text), so a genuine baseline can look like the text hash. Since
+    """Some committed sources (137 on 2026-12-10, counted over the group files and documents) have
+    a manifest `sha256` equal to the document's `source_sha256` (both hash the same text), so a genuine baseline can look like the text hash. Since
     corpus-toolkit v1.40.1 (#246) the toolkit takes it as the previous state: when the detector
     hash moved and the extracted text did not, the source reads as changed, retrieved advances,
     and the text is the same. Nothing raises and ingest passes the value straight through."""
@@ -346,7 +346,8 @@ def test_baseline_that_equals_the_plain_sha256_is_read_as_a_change(tmp_path, mon
     e.assert_agree(TODAY)
 
 
-def test_baseline_that_equals_the_text_hash_and_still_matches_moves_nothing(tmp_path, monkeypatch) -> None:
+def test_baseline_that_equals_the_text_hash_and_still_matches_moves_nothing(
+        tmp_path, monkeypatch) -> None:
     """The same coincidence with the detector hash unmoved is a genuine baseline: nothing moves."""
     e = stubbed_env(tmp_path, monkeypatch, content_hash(OLD, "html", CFG.volatile_patterns))
     before = (e.doc.read_bytes(), e.txt.read_bytes())
@@ -365,3 +366,41 @@ def test_a_malformed_baseline_fails_the_source(tmp_path, monkeypatch, capsys, ba
     err = capsys.readouterr().err
     assert "FAILED: ValueError" in err and "previous_content_hash" in err
     assert (e.doc.read_bytes(), e.txt.read_bytes()) == before
+
+
+def test_cached_html_held_at_a_pdf_dest_is_not_a_retrieval(tmp_path, monkeypatch) -> None:
+    """The manifest says pdf, the held raw at `<id>.pdf` is an HTML page, and nothing is fetched
+    (`refetch=False`). The Fetcher hashes the held bytes under `dest`'s pdf format (pdftotext
+    fails, so the plain sha256), but ingest records under the sniffed html format. The previous
+    hash must describe the held bytes under the corrected format: the source is not fresh and
+    `retrieved` is carried."""
+    e = Env(tmp_path, monkeypatch, sha="", fmt="html")
+    e.served = OLD
+    assert e.ingest() == 0
+    e.doc.write_text(e.doc.read_text().replace(e.fm()["retrieved"], OLD_DATE))
+    e.manifest.write_text(e.manifest.read_text().replace("format: html", "format: pdf"))
+    (e.snaps / f"{SID}.html").rename(e.snaps / f"{SID}.pdf")
+    requests = e.requests
+    assert e.ingest(refetch=False) == 0
+    assert e.requests == requests
+    assert e.fm()["retrieved"] == OLD_DATE
+    assert e.sha() == content_hash(OLD, "html", CFG.volatile_patterns)
+    e.assert_agree(OLD_DATE)
+    assert "format: html" in e.manifest.read_text()
+
+
+def test_cached_html_at_a_pdf_dest_with_a_stale_text_is_rewritten_as_one_text(
+        tmp_path, monkeypatch) -> None:
+    """Same held-raw case, but the committed `.txt` differs from the text extracted now. The
+    detector says unchanged, so `_record` compares the kept `.txt` with the new text and, finding
+    them different, records the source as fresh: body, `.txt`, hash and date describe one text.
+    (Before v1.40.1's sidestep removal the old code kept the stale `.txt` and carried the date.)"""
+    e = Env(tmp_path, monkeypatch, sha="", fmt="html")
+    e.served = OLD
+    assert e.ingest() == 0
+    e.doc.write_text(e.doc.read_text().replace(e.fm()["retrieved"], OLD_DATE))
+    e.manifest.write_text(e.manifest.read_text().replace("format: html", "format: pdf"))
+    (e.snaps / f"{SID}.html").rename(e.snaps / f"{SID}.pdf")
+    e.txt.write_text("An older text that no longer matches the page.", encoding="utf-8")
+    assert e.ingest(refetch=False) == 0
+    e.assert_agree(TODAY)

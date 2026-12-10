@@ -35,6 +35,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from corpus_toolkit import config as config_mod          # noqa: E402
 from corpus_toolkit.documents import write_document      # noqa: E402
 from corpus_toolkit.repo import normalize_ws, parse_frontmatter         # noqa: E402
+from corpus_toolkit.sources.fetch import Fetch           # noqa: E402
 from corpus_toolkit.sources.snapshots import record_snapshot  # noqa: E402
 from src import extract, fetch                           # noqa: E402
 from src import link_citations                           # noqa: E402
@@ -700,6 +701,10 @@ def ingest_county(slug: str, config, refetch: bool = False, limit: int | None = 
                 src["format"] = fmt
                 snap = snap.with_suffix(f".{fmt}")
                 snap.write_bytes(raw)
+                if not got[1]:
+                    # Nothing was fetched: `raw` is the held file. The Fetcher hashed it under
+                    # the manifest format; rebuild the previous hash under the corrected one.
+                    got = Fetch(raw, False, raw, fmt, config.volatile_patterns)
 
             # A profile may supply its own extractor. Needed wherever a county's documents
             # are not files but API responses: Washington's code arrives as Municode JSON,
