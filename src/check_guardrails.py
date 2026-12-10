@@ -2,7 +2,7 @@
 """Corpus-specific CI gate: the seed's guardrails, made mechanical.
 
 `oregon-audits` set the precedent that a corpus's stated guardrails are enforced in CI rather
-than left to honour, because a guardrail in a README is a hope. This checks the five things
+than left to honour, because a guardrail in a README is a hope. This checks the six things
 the toolkit's generic validators structurally cannot see — they check schema, provenance and
 placement, and every rule below is about MEANING.
 
@@ -101,6 +101,13 @@ def stray_headings(body: str) -> list[str]:
             if re.match(r"^## \S", ln) and not ln.startswith(LEGIT_TRAILING)]
 
 
+# The pypdf version every committed PDF-derived text was extracted with. THE one place the
+# expected version lives: requirements.txt and the installed pypdf must both equal it (#136).
+# Moving it means re-extracting the corpus in one reviewed PR.
+EXTRACTED_WITH = "6.14.2"
+FIX = "pip install -r requirements.txt"
+
+
 def pypdf_pin_problems(requirements: str, installed: str | None) -> list[str]:
     """Guardrail 6 (#136). `requirements.txt` must pin pypdf with `==`, and the pypdf that is
     installed must be that version.
@@ -114,11 +121,21 @@ def pypdf_pin_problems(requirements: str, installed: str | None) -> list[str]:
     pins = [m.group(1) for ln in requirements.splitlines()
             if (m := re.fullmatch(r"\s*pypdf\s*==\s*([^\s#;]+)\s*(?:#.*)?", ln))]
     if not pins:
-        return ["requirements.txt does not pin pypdf with '==': the committed text was "
-                "extracted with one pypdf version and another extracts it differently (#136)"]
-    if installed != pins[0]:
-        return [f"pypdf {installed} is installed but requirements.txt pins {pins[0]}: the "
-                f"installed extractor would write different text for the same PDFs (#136)"]
+        return [f"requirements.txt does not pin pypdf with '==': the committed text was "
+                f"extracted with pypdf {EXTRACTED_WITH} and another version extracts it "
+                f"differently; pin pypdf=={EXTRACTED_WITH} (#136)"]
+    if pins[0] != EXTRACTED_WITH:
+        return [f"requirements.txt pins pypdf=={pins[0]} but the committed text was extracted "
+                f"with {EXTRACTED_WITH} (EXTRACTED_WITH in src/check_guardrails.py); set it "
+                f"back to pypdf=={EXTRACTED_WITH} and run `{FIX}`, or re-extract the corpus in "
+                f"one reviewed PR and move both (#136)"]
+    if installed is None:
+        return [f"pypdf is not installed; the committed text was extracted with "
+                f"{EXTRACTED_WITH}: run `{FIX}` (#136)"]
+    if installed != EXTRACTED_WITH:
+        return [f"pypdf {installed} is installed but the committed text was extracted with "
+                f"{EXTRACTED_WITH} (requirements.txt pins {pins[0]}): the installed extractor "
+                f"would write different text for the same PDFs; run `{FIX}` (#136)"]
     return []
 
 

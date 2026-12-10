@@ -1,10 +1,13 @@
 """OregonAI/oregon-counties#136: a manifest baseline is the detector hash of the bytes the
-mirror holds (ADR-0016).
+mirror holds (corpus-toolkit ADR-0016).
 
 128 baselines were written by the change detector's seed on 2026-08-25 from the live page of
-that day, not from the bytes ingested on 2026-07-31. Clackamas (101), Crook (11), Marion (9),
-Washington (4) and Multnomah (3) therefore described a later version of the source than the
-text mirrored here, and the drift detector compared live pages with the wrong thing.
+that day, not from the bytes ingested on 2026-07-31. Clackamas (101), Crook (11), Washington (4)
+and Multnomah (3) therefore described a later version of the source than the text mirrored
+here, and the drift detector compared live pages with the wrong thing. The nine Marion
+baselines are a different case: raw-byte hashes of short pages that carry a per-fetch
+Cloudflare token, not a later version of the source (they read changed on every run whatever
+the baseline is; see CHANGELOG).
 
 This checks, for every source whose raw bytes are held, that `sha256` is
 `content_hash(raw, format, volatile_patterns, watch)`, the hash the detector computes. Raw files
@@ -21,6 +24,7 @@ import yaml
 
 from corpus_toolkit import config as config_mod
 from corpus_toolkit.repo import content_hash
+from corpus_toolkit.sources.changes import _format_for
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SNAPSHOTS = pathlib.Path(os.environ.get("RAW_SNAPSHOT_DIR", ROOT / "_meta" / "snapshots"))
@@ -38,13 +42,17 @@ def _sources():
             yield group.stem, src
 
 
+def _raw(s):
+    return SNAPSHOTS / f"{s['id']}.{_format_for(s.get('url', ''), s.get('format'))}"
+
+
 def test_every_baseline_with_held_raw_equals_the_detector_hash_of_it():
     held = [(g, s) for g, s in _sources()
-            if s.get("sha256") and (SNAPSHOTS / f"{s['id']}.{s['format']}").is_file()]
+            if s.get("sha256") and _raw(s).is_file()]
     if not held:
         pytest.skip("raw snapshots not held here; set RAW_SNAPSHOT_DIR")
     wrong = [f"{g}/{s['id']}" for g, s in held
              if s["id"] not in RAW_OLDER_THAN_BASELINE
-             and content_hash((SNAPSHOTS / f"{s['id']}.{s['format']}").read_bytes(),
-                              s["format"], PATTERNS, s.get("watch")) != s["sha256"]]
+             and content_hash(_raw(s).read_bytes(),
+                              _format_for(s.get("url", ""), s.get("format")), PATTERNS, s.get("watch")) != s["sha256"]]
     assert not wrong, f"{len(wrong)} baseline(s) do not describe the held bytes: {wrong[:5]}"

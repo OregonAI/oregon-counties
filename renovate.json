@@ -1,4 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>OregonAI/.github"]
+  "extends": ["github>OregonAI/.github"],
+  "packageRules": [
+    {
+      "description": "pypdf is pinned to the version every committed PDF-derived text was extracted with (#136). A bump rewrites the text of most PDF documents; move it only by hand, re-extracting the corpus in one reviewed PR and changing EXTRACTED_WITH in src/check_guardrails.py.",
+      "matchPackageNames": ["pypdf"],
+      "enabled": false
+    }
+  ]
 }

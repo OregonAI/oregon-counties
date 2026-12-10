@@ -7,7 +7,7 @@
 # so an unpinned install makes a re-ingest rewrite documents whose source did not change.
 # src/check_guardrails.py (guardrail 6) fails when the installed version differs from this
 # pin. Moving it means re-extracting the corpus in one reviewed PR, and changing the pin in
-# tests/test_pypdf_pin.py with it.
+# EXTRACTED_WITH (src/check_guardrails.py) with it.
 pypdf==6.14.2
 PyYAML
 
