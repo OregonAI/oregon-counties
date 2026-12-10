@@ -2,7 +2,7 @@
 """Corpus-specific CI gate: the seed's guardrails, made mechanical.
 
 `oregon-audits` set the precedent that a corpus's stated guardrails are enforced in CI rather
-than left to honour, because a guardrail in a README is a hope. This checks the five things
+than left to honour, because a guardrail in a README is a hope. This checks the six things
 the toolkit's generic validators structurally cannot see — they check schema, provenance and
 placement, and every rule below is about MEANING.
 
@@ -11,6 +11,7 @@ placement, and every rule below is about MEANING.
     3  absence claims      "this county publishes none" must be backed by the survey.
     4  heading truncation  a `## ` at column zero silently eats the rest of a document.
     5  draft text          a redline published as adopted law is the worst error here.
+    6  pypdf pin           the committed text was extracted with one pypdf; another differs.
 
 Run: python3 src/check_guardrails.py [--verbose]
 """
@@ -100,11 +101,58 @@ def stray_headings(body: str) -> list[str]:
             if re.match(r"^## \S", ln) and not ln.startswith(LEGIT_TRAILING)]
 
 
+# The pypdf version every committed PDF-derived text was extracted with. THE one place the
+# expected version lives: requirements.txt and the installed pypdf must both equal it (#136).
+# Moving it means re-extracting the corpus in one reviewed PR.
+EXTRACTED_WITH = "6.14.2"
+FIX = "pip install -r requirements.txt"
+
+
+def pypdf_pin_problems(requirements: str, installed: str | None) -> list[str]:
+    """Guardrail 6 (#136). `requirements.txt` must pin pypdf with `==`, and the pypdf that is
+    installed must be that version.
+
+    Why: every PDF-derived document was extracted with pypdf 6.14.2. pypdf 7.2.0 extracts
+    different text from the same bytes ("S tatement" for "Statement") for most of them, so an
+    unpinned or drifted install makes a re-ingest rewrite the text, its hashes and `retrieved`
+    although no source changed. Moving the pin means re-extracting the corpus in one reviewed
+    PR. CI runs this after `pip install -r requirements.txt`, so a pin that is not honoured
+    there fails here."""
+    pins = [m.group(1) for ln in requirements.splitlines()
+            if (m := re.fullmatch(r"\s*pypdf\s*==\s*([^\s#;]+)\s*(?:#.*)?", ln))]
+    if not pins:
+        return [f"requirements.txt does not pin pypdf with '==': the committed text was "
+                f"extracted with pypdf {EXTRACTED_WITH} and another version extracts it "
+                f"differently; pin pypdf=={EXTRACTED_WITH} (#136)"]
+    if pins[0] != EXTRACTED_WITH:
+        return [f"requirements.txt pins pypdf=={pins[0]} but the committed text was extracted "
+                f"with {EXTRACTED_WITH} (EXTRACTED_WITH in src/check_guardrails.py); set it "
+                f"back to pypdf=={EXTRACTED_WITH} and run `{FIX}`, or re-extract the corpus in "
+                f"one reviewed PR and move both (#136)"]
+    if installed is None:
+        return [f"pypdf is not installed; the committed text was extracted with "
+                f"{EXTRACTED_WITH}: run `{FIX}` (#136)"]
+    if installed != EXTRACTED_WITH:
+        return [f"pypdf {installed} is installed but the committed text was extracted with "
+                f"{EXTRACTED_WITH} (requirements.txt pins {pins[0]}): the installed extractor "
+                f"would write different text for the same PDFs; run `{FIX}` (#136)"]
+    return []
+
+
 def check(verbose: bool = False) -> list[str]:
     config = config_mod.load(ROOT / "_meta" / "corpus.yml")
     registry, survey = load_registry(), load_survey()
     problems: list[str] = []
     n = 0
+
+    # 6 — extractor pin. Not per document: one rule for the whole corpus.
+    try:
+        import pypdf                     # the version that would extract, not package metadata
+        installed = pypdf.__version__
+    except ImportError:
+        installed = None
+    problems += pypdf_pin_problems(
+        (ROOT / "requirements.txt").read_text(encoding="utf-8"), installed)
 
     for path in content_files(config):
         n += 1

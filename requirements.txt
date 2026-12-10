@@ -1,7 +1,14 @@
 # src/ingest_counties.py extracts county PDFs via src/extract.py. Same extractor as
 # oregon-audits and federal-reference, so the page-furniture and heading-guard behaviour is
 # shared rather than a third implementation that drifts from the other two.
-pypdf
+#
+# PINNED (#136). Every committed PDF-derived text was extracted with pypdf 6.14.2. pypdf 7.2.0
+# extracts different text from the same bytes ("S tatement" for "Statement") for most of them,
+# so an unpinned install makes a re-ingest rewrite documents whose source did not change.
+# src/check_guardrails.py (guardrail 6) fails when the installed version differs from this
+# pin. Moving it means re-extracting the corpus in one reviewed PR, and changing the pin in
+# EXTRACTED_WITH (src/check_guardrails.py) with it.
+pypdf==6.14.2
 PyYAML
 
 # src/ingest_counties.py's js-render discovery mode. Used ONLY for hosts that serve an

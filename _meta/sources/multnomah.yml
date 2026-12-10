@@ -111,7 +111,7 @@ sources:
   url: https://multco.us/file/chapter_21:_health/download
   family: code
   format: pdf
-  sha256: "43fec6932fa9a5ea4951988f584170343ec0957e6b3da10343d632125f7d0d83"
+  sha256: "12decb151840b8b9ca19ac2a6e8176981f7a1ca47f8ec90f2f9137bfc2502701"
   title: 'Chapter 21: Health'
   last_checked: '2026-07-31'
 - id: multnomah-code-chapter-22-homeless-services-department
@@ -504,7 +504,7 @@ sources:
   url: https://multco.us/file/rule_3-35:__use_of_information_technology-1/download
   family: policies
   format: pdf
-  sha256: "745e7cd00f1ac4b844dd3502cfb90c8aac66372b23d179d44cfd93fe03416daf"
+  sha256: "8ea3b7aa2aa91525081f97846377884da8672c7507f1c332f0d811b7a994ef57"
   title: 'Rule 3-35:  Use Of Information Technology-1'
   last_checked: '2026-07-31'
 - id: multnomah-policies-rule-3-36-social-media
@@ -518,7 +518,7 @@ sources:
   url: https://multco.us/file/rule_3-37:__mobile_devices/download
   family: policies
   format: pdf
-  sha256: "7a73263637b99b9df9331f2843291a67d8a85f730738b58118e4c3b4aefbb8bf"
+  sha256: "9af9a1ad113359708bcdb509d3ceca247ef8481d76e06949015ef00033bbc83d"
   title: 'Rule 3-37:  Mobile Devices'
   last_checked: '2026-07-31'
 - id: multnomah-policies-rule-3-40-discrimination-and-harassment-free-workplace

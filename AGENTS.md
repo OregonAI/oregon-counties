@@ -120,7 +120,7 @@ PR. See toolkit `docs/replication-guide.md`.
 
 ## County rules — enforced, not honour-system
 
-`src/check_guardrails.py` runs on every PR. Five rules, each about MEANING rather than
+`src/check_guardrails.py` runs on every PR. Six rules, each about MEANING rather than
 schema, which is why the toolkit's validators cannot see them:
 
 | rule | fails the build when |
@@ -130,6 +130,7 @@ schema, which is why the toolkit's validators cannot see them:
 | absence is measured | `## At a glance` asserts a county publishes none of something without a matching `none-found` in the survey |
 | no silent truncation | a line starts `## ` at column zero after `## Full text` — everything past the first is invisible to provenance, search and extract_fulltext |
 | no drafts as law | a filename or source_url matches a redline/proposed pattern while `status: current` |
+| pypdf pin | `requirements.txt` does not pin pypdf to `EXTRACTED_WITH` (src/check_guardrails.py), or the installed pypdf differs; fix with `pip install -r requirements.txt` |
 
 **Absence is the rule that matters most.** A county with no document here may publish none,
 may not publish it online, or may sit behind a wall we could not pass. This corpus is least
