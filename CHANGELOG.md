@@ -18,14 +18,26 @@ Repo-curation dates only — official effective dates live in frontmatter.
 - 2026-12-09 — 128 manifest `sha256` baselines now equal `content_hash` of the raw bytes held from
   the 2026-07-31 ingest (same format, `volatile_patterns` and `watch` as the detector): Clackamas
   101, Crook 11, Marion 9 (no documents), Washington 4, Multnomah 3. Each was written by the
-  2026-08-25 detector seed from the live page of that day, so it described a later version of the
-  source than the text mirrored here. Data only: no document, `.txt` or `retrieved` changed.
-  Where the live source differs from the 2026-07-31 bytes, the next drift run now reports it as
-  changed, which is true; Clackamas and Marion already read as changed against the old values.
+  2026-08-25 detector seed from the live page of that day. For Clackamas, Crook, Washington and
+  Multnomah that is a later version of the source than the text mirrored here. Data only: no
+  document, `.txt` or `retrieved` changed. Where the live source differs from the 2026-07-31
+  bytes, the next drift run now reports it as changed, which is true.
+  The nine Marion baselines are a different case and are NOT corrected by this: they are
+  raw-byte hashes of short pages (2-3 KB, under the detector's 200-character text floor) that
+  carry a per-fetch Cloudflare token (`/cdn-cgi/content?id=...`), not a later version of the
+  source. They read changed on every drift run whatever the baseline is. The fix is a
+  `volatile_patterns` entry, measured per the `corpus.yml` rule; a follow-up issue, not this PR.
   `clackamas-code-title2` is left as is (its baseline was written by the 2026-12-03 ingest, newer
-  than the held raw). Not touched: the three Wallowa baselines written at relocation 2026-10-01,
-  one Klamath and five Multnomah baselines with no raw held, and the seven empty ones.
+  than the held raw). Not touched: the three Wallowa baselines written at relocation 2026-10-01
+  (no raw, no document; clearing them would re-seed from the live page and hide the change vol III
+  showed on 2026-12-02), one Klamath and five Multnomah baselines with no raw held, and the seven
+  empty ones.
   Tests: `tests/test_baselines_describe_held_bytes.py` (needs `RAW_SNAPSHOT_DIR`).
+- 2026-12-09 — Probably stale, found by the re-baseline and NOT fixed here: Multnomah
+  `multnomah-code-chapter-21-health`. The held 2026-07-31 PDF hashes to `12decb15`, but the old
+  seed `43fec693` matched the live PDF on 2026-12-02, and the live PDF differed from the mirror by
+  2026-08-25. So the mirrored text is probably out of date. The next drift run reports it as
+  changed; a re-ingest is needed (this PR does not do it).
 
 ## [Unreleased] — Ingest adopts previous_content_hash
 

@@ -72,11 +72,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      # Meaning, not schema. The five things the generic validators structurally cannot
+      # Meaning, not schema. The six things the generic validators structurally cannot
       # see: a document attributed to a Board in a County Court county, a general-law
       # county claiming charter authority, an absence asserted without a measured
       # none-found behind it, a '## ' at column zero silently truncating a document, and
-      # a redline published as adopted law. See src/check_guardrails.py.
+      # a redline published as adopted law, and a pypdf other than the one the text was
+      # extracted with. See src/check_guardrails.py.
       - name: County guardrails
         run: python3 src/check_guardrails.py --verbose
       # references_external is generated FROM each document's own Full text, so it goes
