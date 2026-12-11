@@ -4,6 +4,24 @@ Keep a Changelog format; ISO dates. Change types: Added, Source-Updated,
 Superseded, Repealed, Removed, Verified, Fixed, Security.
 Repo-curation dates only — official effective dates live in frontmatter.
 
+## [Unreleased] — #128 re-check: six 404s against the counties' listings
+
+### Source-Updated
+- 2026-12-11 — Two seed addresses changed where the county's own listing gives the new one; neither
+  file was fetched, so documents and baselines are unchanged and the next drift run reports whatever
+  differs: `jackson-code-ch1034` (Jackson codified-ordinances listing links it as
+  `Ch1034_Updated 11.2026.pdf?t=202611171707550`) and `klamath-land-use-2734` (Klamath's Land
+  Development Code listing no longer links 2734; its "Table of Contents" is id 64159, matched by
+  label only). Not changed, notes added: `klamath-policies-701-cba-2026-2029` (the Policies listing
+  now links it at id 63844; moving the url needs a re-ingest, which `tests/test_klamath_local_701.py`
+  pins) and the two Umatilla Development Code editions (the county's Code of Ordinances page lists
+  only the October 21, 2026 edition, a later edition rather than a relocation). Nothing was
+  withdrawn or marked.
+- Already done by #130, re-verified 2026-12-11 and unchanged: `clackamas-code-title2` (a fresh fetch
+  hashes to its recorded baseline, so a re-ingest would change nothing), the five Multnomah Pride
+  proclamations (each answers 200 `application/pdf` and matches its baseline) and the Lake and
+  Municode challenge notes.
+
 ## [Unreleased] — Run the test suite in CI (#131)
 
 ### Added

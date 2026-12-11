@@ -30,12 +30,20 @@ sources:
   title: ORDINDEX-71326pdf
   last_checked: '2026-07-31'
 - id: klamath-land-use-2734
-  url: https://www.klamathcounty.org/DocumentCenter/View/2734
+  url: https://www.klamathcounty.org/DocumentCenter/View/64159
   family: land-use
   format: pdf
   sha256: "88a838c6955dcf0aae8e3d0b319225c9fb130d062ffc081773dfabee8a33cc0f"
   title: TOC.docx revised 6.13.2025 202506131844380856
   last_checked: '2026-07-31'
+  notes: 'Address changed 2026-12-11 (oregon-counties#128). DocumentCenter id 2734 answered 404 in the
+    2026-12-02 drift run. The county''s own Land Development Code listing
+    (klamathcounty.org/725/Land-Development-Code, fetched 2026-12-11) no longer links id 2734 and
+    carries a "Table of Contents" entry at id 64159; the other chapters it lists keep their old ids
+    (2726, 2730, 5668, ...). The match is by that label only: the file at 64159 was NOT fetched, so
+    the mirrored text and baseline are still those of the 2026-07-31 ingest and the next drift run
+    will say whether the content differs. The same listing now also carries ids not held here
+    (a "Complete Code" at 64164 and many per-zone Articles).'
 - id: klamath-land-use-2726
   url: https://www.klamathcounty.org/DocumentCenter/View/2726
   family: land-use
@@ -210,7 +218,12 @@ sources:
   title: 701-CBA-2026-2029
   notes: 'Successor to klamath-policies-local-701-collective-bargaining-agreement-2023-2026
     (oregon-counties#120), found on the county''s own Policies & Union Contracts listing
-    2026-10-01.'
+    2026-10-01. Address NOT changed, for the owner (oregon-counties#128): id 63817 answered 404 in
+    the 2026-11-01 and 2026-12-02 drift runs, and the same listing (klamathcounty.org/279/Policies-
+    Union-Contracts-Compensation-Ta, fetched 2026-12-11) now links "701 CBA 2026-2029" at
+    /DocumentCenter/View/63844/701-CBA-2026-2029. Moving the url means re-ingesting the document
+    (tests/test_klamath_local_701.py pins the document''s source_url to this entry), and ingest has
+    no per-source mode.'
   last_checked: '2026-10-01'
 - id: klamath-policies-local-737-cba-2026-2029
   url: https://www.klamathcounty.org/DocumentCenter/View/63613/Local-737-CBA-2026-2029-
