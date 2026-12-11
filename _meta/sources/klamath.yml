@@ -43,7 +43,7 @@ sources:
     Articles, none of them held here, while chapters such as 2726 and 2730 kept their ids. Nothing
     was fetched from 64159 and it is not shown to be the same file as 2734, so the url, the
     mirrored text and the baseline stay those of the 2026-07-31 ingest. This is not a finding that
-    the instrument was withdrawn or moved.
+    the instrument was withdrawn or moved.'
 - id: klamath-land-use-2726
   url: https://www.klamathcounty.org/DocumentCenter/View/2726
   family: land-use
