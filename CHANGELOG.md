@@ -21,6 +21,12 @@ sources (two seed addresses, three notes only) out of the six that returned 404.
   added). Version facts as printed: the chapter now carries "Repealed by Ord. 2026-5. Passed
   9-9-26." (the "Updated 11.2026" file); the definitions list is renumbered. New baseline
   `c19b8432…` written by the tooling.
+- 2026-12-11 — `clackamas-code-title9` re-ingested through `src/ingest_counties.py` (one GET,
+  200): the held text was the pre-amendment July text. Word-level diff against it: 10,862 words
+  held, 11,101 now, 73 hunks (105 removed, 344 added). Version fact as printed: "Amended by Ord.
+  09-2026, 10/1/26" now appears on 9.01.110/9.01.120. Several hunks are words run together by the
+  live page's markup ("ordershall", "becompleted") and are mirrored as extracted, not as read.
+  New baseline `c87ec403…` written by the tooling.
 - 2026-12-11 — Not changed, notes added: `klamath-land-use-2734` (the Land Development Code
   listing did not link id 2734 on the read date and showed a restructured code: a "Table of
   Contents" at 64159, a "Complete Code" at 64164 and per-zone Articles, none held; observation
