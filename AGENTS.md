@@ -157,8 +157,9 @@ it is reviewable in a PR rather than buried in a fetcher.
 
 The `tests` job in `.github/workflows/ci.yml` runs `pytest tests` on every PR, then
 `src/check_test_run.py` fails the job if zero tests ran or more than 6 skipped. The raw
-county pages are gitignored (hash-only policy); only small excerpts needed by a test are
-committed as fixtures, never whole held pages. So exactly six tests skip in CI with a visible reason and run only on a machine that holds them:
+county pages are gitignored (hash-only policy). The only held pages committed are the three
+under `tests/fixtures/` (two Clackamas pages, one Marion page of 2,361 bytes), each needed by a
+test that must run in CI. So exactly six tests skip in CI with a visible reason and run only on a machine that holds them:
 
 * `tests/test_baselines_describe_held_bytes.py` (the held-bytes baseline check)
 * `tests/test_clackamas_volatile_patterns.py`, the two corpus-wide checks that the Clackamas
