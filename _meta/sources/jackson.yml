@@ -836,8 +836,9 @@ sources:
     (jacksoncountyor.gov/government/codified_ordinances.php, fetched 2026-12-11) now links this
     chapter as "Ch1034_Updated 11.2026.pdf?t=202611171707550" under 10 Streets. The file at the new
     address was NOT fetched here, so the mirrored text and the baseline are still those of the
-    2026-07-31 ingest; the listing''s "Updated 11.2026" says the chapter was republished, and the next
-    drift run will report it as changed.'
+    2026-07-31 ingest; the listing''s "Updated 11.2026" says the chapter was republished. A PDF is
+    hashed by its extracted text, so the next drift run reads it as changed only if the text differs;
+    the document''s source_url stays at the old address until the source is re-ingested.'
 - id: jackson-code-ch1036
   url: https://jacksoncountyor.gov/Document%20Center/Government/Codified%20Ordinances/10%20Streets/Ch1036.pdf?t=202406171601160
   family: code

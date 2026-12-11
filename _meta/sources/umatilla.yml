@@ -286,8 +286,8 @@ sources:
     2026-10-01 and later drift runs. The county''s own Code of Ordinances page (umatillacounty.gov/
     departments/board-of-commissioners/code-of-ordinances, fetched 2026-12-11) lists "150-153
     Development Code" at /fileadmin/user_upload/Community_Development/Planning/
-    Umatilla_County_Development_Code_October_21__2026.pdf. That is a later edition of the code at a
-    different address, not a relocation of the 07-17-2024 file, so the 2024 text is kept as the
+    Umatilla_County_Development_Code_October_21__2026.pdf. The file name dates it October 21, 2026, so
+    it looks like a later edition at a different address rather than a relocation of the 07-17-2024 file (inferred from the name, not read), so the 2024 text is kept as the
     edition it is and the new edition is not ingested here.'
 - id: umatilla-land-use-development-code-2025
   url: https://www.co.umatilla.or.us/fileadmin/user_upload/Community_Development/Planning/Umatilla_County_Development_Code_2025.pdf

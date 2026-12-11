@@ -6,19 +6,28 @@ Repo-curation dates only — official effective dates live in frontmatter.
 
 ## [Unreleased] — #128 re-check: six 404s against the counties' listings
 
+Refs #128; it does not close it. The commit subject of 0d259ec says "four 404s"; it notes five
+sources (two seed addresses, three notes only) out of the six that returned 404.
+
 ### Source-Updated
-- 2026-12-11 — Two seed addresses changed where the county's own listing gives the new one; neither
-  file was fetched, so documents and baselines are unchanged and the next drift run reports whatever
-  differs: `jackson-code-ch1034` (Jackson codified-ordinances listing links it as
-  `Ch1034_Updated 11.2026.pdf?t=202611171707550`) and `klamath-land-use-2734` (Klamath's Land
-  Development Code listing no longer links 2734; its "Table of Contents" is id 64159, matched by
-  label only). Not changed, notes added: `klamath-policies-701-cba-2026-2029` (the Policies listing
-  now links it at id 63844; moving the url needs a re-ingest, which `tests/test_klamath_local_701.py`
-  pins) and the two Umatilla Development Code editions (the county's Code of Ordinances page lists
-  only the October 21, 2026 edition, a later edition rather than a relocation). Nothing was
-  withdrawn or marked.
-- Already done by #130, re-verified 2026-12-11 and unchanged: `clackamas-code-title2` (a fresh fetch
-  hashes to its recorded baseline, so a re-ingest would change nothing), the five Multnomah Pride
+- 2026-12-11 — One seed address changed where the county's own listing gives the new one:
+  `jackson-code-ch1034` (Jackson codified-ordinances listing links it as
+  `Ch1034_Updated 11.2026.pdf?t=202611171707550`). It was not fetched in 0d259ec, so the document
+  and baseline stayed those of 2026-07-31; a PDF is hashed by its text, so a drift run reads it as
+  changed only if the text differs. (Re-ingested later in this section.)
+- 2026-12-11 — Not changed, notes added: `klamath-land-use-2734` (the Land Development Code
+  listing did not link id 2734 on the read date and showed a restructured code: a "Table of
+  Contents" at 64159, a "Complete Code" at 64164 and per-zone Articles, none held; observation
+  only, no claim of withdrawal or relocation; the first version of this commit had moved the url
+  to 64159 on a label match, corrected below), `klamath-policies-701-cba-2026-2029` (the Policies
+  listing now links it at id 63844; moving the url needs a re-ingest, which
+  `tests/test_klamath_local_701.py` pins) and the two Umatilla Development Code editions (the
+  county's Code of Ordinances page lists only an October 21, 2026 file; "later edition" is
+  inferred from the file name). Nothing was withdrawn or marked.
+
+### Verified
+- 2026-12-11 — Already done by #130, re-verified and unchanged: `clackamas-code-title2` (a fresh
+  fetch hashes to its recorded baseline, so a re-ingest changes nothing), the five Multnomah Pride
   proclamations (each answers 200 `application/pdf` and matches its baseline) and the Lake and
   Municode challenge notes.
 
