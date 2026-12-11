@@ -36,6 +36,14 @@ sources:
   sha256: "88a838c6955dcf0aae8e3d0b319225c9fb130d062ffc081773dfabee8a33cc0f"
   title: TOC.docx revised 6.13.2025 202506131844380856
   last_checked: '2026-07-31'
+  notes: 'Address NOT changed, observation only (oregon-counties#128). DocumentCenter id 2734 answered
+    404 in the 2026-12-02 drift run. On 2026-12-11 the county''s Land Development Code listing
+    (klamathcounty.org/725/Land-Development-Code) did not link id 2734. It showed a restructured
+    code: a "Table of Contents" at id 64159, a "Complete Code" at id 64164 and many per-zone
+    Articles, none of them held here, while chapters such as 2726 and 2730 kept their ids. Nothing
+    was fetched from 64159 and it is not shown to be the same file as 2734, so the url, the
+    mirrored text and the baseline stay those of the 2026-07-31 ingest. This is not a finding that
+    the instrument was withdrawn or moved.'
 - id: klamath-land-use-2726
   url: https://www.klamathcounty.org/DocumentCenter/View/2726
   family: land-use
@@ -210,7 +218,12 @@ sources:
   title: 701-CBA-2026-2029
   notes: 'Successor to klamath-policies-local-701-collective-bargaining-agreement-2023-2026
     (oregon-counties#120), found on the county''s own Policies & Union Contracts listing
-    2026-10-01.'
+    2026-10-01. Address NOT changed, for the owner (oregon-counties#128): id 63817 answered 404 in
+    the 2026-11-01 and 2026-12-02 drift runs, and the same listing (klamathcounty.org/279/Policies-
+    Union-Contracts-Compensation-Ta, fetched 2026-12-11) now links "701 CBA 2026-2029" at
+    /DocumentCenter/View/63844/701-CBA-2026-2029. Moving the url means re-ingesting the document
+    (tests/test_klamath_local_701.py pins the document''s source_url to this entry), and ingest has
+    no per-source mode.'
   last_checked: '2026-10-01'
 - id: klamath-policies-local-737-cba-2026-2029
   url: https://www.klamathcounty.org/DocumentCenter/View/63613/Local-737-CBA-2026-2029-

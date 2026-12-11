@@ -282,6 +282,13 @@ sources:
   sha256: "4e1d911b2a9b719ee11f28d12a4569cbf95f29624703ae1a7323b3f230c63cec"
   title: 150-153 Umatilla County Development Code 07-17-2024
   last_checked: '2026-07-31'
+  notes: 'Address NOT changed, for the owner (oregon-counties#128). This URL answered 404 in the
+    2026-10-01 and later drift runs. The county''s own Code of Ordinances page (umatillacounty.gov/
+    departments/board-of-commissioners/code-of-ordinances, fetched 2026-12-11) lists "150-153
+    Development Code" at /fileadmin/user_upload/Community_Development/Planning/
+    Umatilla_County_Development_Code_October_21__2026.pdf. The file name dates it October 21, 2026, so
+    it looks like a later edition at a different address rather than a relocation of the 07-17-2024 file (inferred from the name, not read), so the 2024 text is kept as the
+    edition it is and the new edition is not ingested here.'
 - id: umatilla-land-use-development-code-2025
   url: https://www.co.umatilla.or.us/fileadmin/user_upload/Community_Development/Planning/Umatilla_County_Development_Code_2025.pdf
   family: land-use
@@ -289,3 +296,9 @@ sources:
   sha256: "2bac456aaba7ada7578517f50557dc545598d4caf8af3cb2605f348c69ae8585"
   title: Umatilla County Development Code (rev. 2025-06-18)
   last_checked: '2026-07-31'
+  notes: 'Address NOT changed, for the owner (oregon-counties#128). This URL answered 404 in the
+    2026-11-01 and 2026-12-02 drift runs. The county''s own Code of Ordinances page (fetched
+    2026-12-11) lists the Development Code only as the October 21, 2026 edition (same file as noted on
+    umatilla-code-150-153-umatilla-county-development-code-07-17-2024); no link to the 2025-06-18
+    revision appears there. Not a withdrawal finding: the page is the ordinances index, not a
+    planning-documents index.'

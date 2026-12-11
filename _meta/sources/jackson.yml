@@ -825,12 +825,18 @@ sources:
   title: Ch1032
   last_checked: '2026-07-31'
 - id: jackson-code-ch1034
-  url: https://jacksoncountyor.gov/Document%20Center/Government/Codified%20Ordinances/10%20Streets/Ch1034.pdf?t=202406171623530
+  url: https://jacksoncountyor.gov/Document%20Center/Government/Codified%20Ordinances/10%20Streets/Ch1034_Updated%2011.2026.pdf?t=202611171707550
   family: code
   format: pdf
-  sha256: "5b21f4f9265db24446ad8fcb41920fd60fc27185c1775318612f7dff8de894ba"
+  sha256: "c19b8432da47c03c9882e9756b369d4c05605f2f981e09c174b3f1e3ff2d169c"
   title: Ch1034
   last_checked: '2026-07-31'
+  notes: 'Address changed 2026-12-11 (oregon-counties#128). The old address (Ch1034.pdf?t=202406171623530)
+    answered 404 in the 2026-12-02 drift run. The county''s own codified-ordinances listing
+    (jacksoncountyor.gov/government/codified_ordinances.php, fetched 2026-12-11) links this chapter as
+    "Ch1034_Updated 11.2026.pdf?t=202611171707550" under 10 Streets. Re-ingested from that address on
+    2026-12-11: the text now carries "Repealed by Ord. 2026-5. Passed 9-9-26." in places, and the
+    document''s source_url and this url agree.'
 - id: jackson-code-ch1036
   url: https://jacksoncountyor.gov/Document%20Center/Government/Codified%20Ordinances/10%20Streets/Ch1036.pdf?t=202406171601160
   family: code

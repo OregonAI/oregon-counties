@@ -4,6 +4,86 @@ Keep a Changelog format; ISO dates. Change types: Added, Source-Updated,
 Superseded, Repealed, Removed, Verified, Fixed, Security.
 Repo-curation dates only — official effective dates live in frontmatter.
 
+## [Unreleased] — #128: the "more events" link and an offline re-baseline of 90 land-use baselines
+
+THIS ENTRY IS ONE COMMIT THE OWNER CAN DROP: the extended pattern in `_meta/corpus.yml`, its tests,
+`src/rebaseline_more_events.py` and the 90 `sha256` lines it moved belong together. Drop it whole
+and nothing else in #128 depends on it.
+
+### Fixed
+- 2026-12-11 — The Clackamas "Related Events" pattern now also removes the `more events` link that
+  closes the widget (`(?:\s*</div>\s*<div class="more-link[^"]*"><a href="/events/[^"]*">more
+  events</a></div>)?` after `</table>`). The county drops the whole block, link included, once no
+  hearing is listed, so the link left behind made every such page read as changed (fresh zdo512
+  and zdo1004 on 2026-12-11). Measured on the 193 held HTML/XML snapshots: 91 of 91 pages that
+  carry the widget match, 4,395 bytes each (4,291 before; the extension is the same 104 bytes on
+  every page, `/events/486`); 0 of the other 91 files, 0 of the 11 Clackamas pages without the
+  widget; no "more events" text is left in any held page. Breadth, per pattern as the toolkit
+  measures it: 3.78% of all held HTML/XML bytes, 5.95% if a run fetches the Clackamas group alone;
+  `VOLATILE_BREADTH_WARN` is 10%. The tail is a fixed literal that starts after `</table>`, so it
+  cannot reach code text. Tests: the pin moves 4,291 to 4,395, plus an emptied-calendar test and a
+  test that a different link after the widget is kept (`tests/test_clackamas_volatile_patterns.py`).
+- 2026-12-11 — 90 land-use baselines in `_meta/sources/clackamas.yml` recomputed OFFLINE by
+  `src/rebaseline_more_events.py` from the raw bytes held from 2026-07-31 (as #136 did): each new
+  value is `content_hash(held raw, format, new patterns, watch)`. The script moves a source only if
+  its current baseline equals the hash of its held raw under the OLD patterns; any other source is
+  left alone and listed. One was left alone: `clackamas-land-use-zdo512`, whose baseline is the
+  tooling's from the 2026-12-11 re-ingest (its fresh page has no calendar, so the old and new
+  patterns hash it the same). Nothing was fetched, no change detector or refresh mode was run, and
+  `tests/test_baselines_describe_held_bytes.py` passes. Tests: `tests/test_rebaseline_more_events.py`.
+
+## [Unreleased] — #128 re-check: six 404s against the counties' listings
+
+Refs #128; it does not close it. The commit subject of 0d259ec says "four 404s"; it notes five
+sources (two seed addresses, three notes only) out of the six that returned 404.
+
+### Source-Updated
+- 2026-12-11 — One seed address changed where the county's own listing gives the new one:
+  `jackson-code-ch1034` (Jackson codified-ordinances listing links it as
+  `Ch1034_Updated 11.2026.pdf?t=202611171707550`). It was not fetched in 0d259ec, so the document
+  and baseline stayed those of 2026-07-31; a PDF is hashed by its text, so a drift run reads it as
+  changed only if the text differs.
+- 2026-12-11 — `jackson-code-ch1034` re-ingested through `src/ingest_counties.py` (one GET to the
+  new address, 200 PDF): the document's `source_url` now agrees with the manifest. Word-level diff
+  against the 2026-07-31 text: 4,318 words held, 2,843 now, 94 hunks (1,979 words removed, 504
+  added). Version facts as printed: the chapter now carries "Repealed by Ord. 2026-5. Passed
+  9-9-26." (the "Updated 11.2026" file); the definitions list is renumbered. New baseline
+  `c19b8432…` written by the tooling.
+- 2026-12-11 — `clackamas-code-title9` re-ingested through `src/ingest_counties.py` (one GET,
+  200): the held text was the pre-amendment July text. Word-level diff against it: 10,862 words
+  held, 11,101 now, 73 hunks (105 removed, 344 added). Version fact as printed: "Amended by Ord.
+  09-2026, 10/1/26" now ends the history line of the section just before 9.01.120. Several hunks are words run together by the
+  live page's markup ("ordershall", "becompleted") and are mirrored as extracted, not as read.
+  New baseline `c87ec403…` written by the tooling.
+- 2026-12-11 — `clackamas-code-appendixb` re-ingested through `src/ingest_counties.py` (one GET,
+  200). Word-level diff against the held July text: 3,079 words held, 3,085 now, 3 hunks (2
+  removed, 8 added): "(daily penalty for continuing violation)" and "Daily" added to the penalty
+  table, and the name "Angela Brandenburg" replaced by "James Rhodes", as published. No ordinance
+  number or date changes. New baseline `fdf7fa58…` written by the tooling.
+- 2026-12-11 — `clackamas-land-use-zdo512` re-ingested through `src/ingest_counties.py` (one GET,
+  200). Word-level diff against the held July text: 1,636 words held, 1,675 now, 35 hunks (127
+  removed, 166 added): the use table changes (for example "Crisis Stabilization Centers, as defined
+  in ORS 430.626, subject to Section 849" and "Emergency Shelter, subject to Section 848" added,
+  footnote numbers renumbered). Version facts as printed: the history line now also lists
+  "ZDO-293, 09/08/2026"; the older entries are the same ordinances with zero-padded dates.
+  This is the Clackamas source whose real change the "more events" re-baseline below must not
+  absorb, so it was re-ingested first and its baseline `8b5721a3…` is the tooling's.
+- 2026-12-11 — Not changed, notes added: `klamath-land-use-2734` (the Land Development Code
+  listing did not link id 2734 on the read date and showed a restructured code: a "Table of
+  Contents" at 64159, a "Complete Code" at 64164 and per-zone Articles, none held; observation
+  only, no claim of withdrawal or relocation; the first version of this commit had moved the url
+  to 64159 on a label match, corrected below), `klamath-policies-701-cba-2026-2029` (the Policies
+  listing now links it at id 63844; moving the url needs a re-ingest, which
+  `tests/test_klamath_local_701.py` pins) and the two Umatilla Development Code editions (the
+  county's Code of Ordinances page lists only an October 21, 2026 file; "later edition" is
+  inferred from the file name). Nothing was withdrawn or marked.
+
+### Verified
+- 2026-12-11 — Already done by #130, re-verified and unchanged: `clackamas-code-title2` (a fresh
+  fetch hashes to its recorded baseline, so a re-ingest changes nothing), the five Multnomah Pride
+  proclamations (each answers 200 `application/pdf` and matches its baseline) and the Lake and
+  Municode challenge notes.
+
 ## [Unreleased] — Run the test suite in CI (#131)
 
 ### Added

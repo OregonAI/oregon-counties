@@ -32,8 +32,11 @@ PATTERNS = config_mod.load(ROOT / "_meta" / "corpus.yml").volatile_patterns
 
 # Re-ingested after the held raw file was written, so the held bytes are OLDER than the baseline
 # and the baseline is correct: clackamas-code-title2 was re-ingested 2026-12-03 (#128) and its
-# baseline written by that ingest; the raw of that fetch was not kept.
-RAW_OLDER_THAN_BASELINE = {"clackamas-code-title2"}
+# baseline written by that ingest; the raw of that fetch was not kept. On 2026-12-11 (#128) the
+# same was done for jackson-code-ch1034, clackamas-code-title9, clackamas-code-appendixb and
+# clackamas-land-use-zdo512, whose held text was out of date.
+RAW_OLDER_THAN_BASELINE = {"clackamas-code-title2", "jackson-code-ch1034", "clackamas-code-title9",
+                           "clackamas-code-appendixb", "clackamas-land-use-zdo512"}
 
 
 def _sources():
