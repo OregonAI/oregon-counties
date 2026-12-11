@@ -14,7 +14,13 @@ sources (two seed addresses, three notes only) out of the six that returned 404.
   `jackson-code-ch1034` (Jackson codified-ordinances listing links it as
   `Ch1034_Updated 11.2026.pdf?t=202611171707550`). It was not fetched in 0d259ec, so the document
   and baseline stayed those of 2026-07-31; a PDF is hashed by its text, so a drift run reads it as
-  changed only if the text differs. (Re-ingested later in this section.)
+  changed only if the text differs.
+- 2026-12-11 — `jackson-code-ch1034` re-ingested through `src/ingest_counties.py` (one GET to the
+  new address, 200 PDF): the document's `source_url` now agrees with the manifest. Word-level diff
+  against the 2026-07-31 text: 4,318 words held, 2,843 now, 94 hunks (1,979 words removed, 504
+  added). Version facts as printed: the chapter now carries "Repealed by Ord. 2026-5. Passed
+  9-9-26." (the "Updated 11.2026" file); the definitions list is renumbered. New baseline
+  `c19b8432…` written by the tooling.
 - 2026-12-11 — Not changed, notes added: `klamath-land-use-2734` (the Land Development Code
   listing did not link id 2734 on the read date and showed a restructured code: a "Table of
   Contents" at 64159, a "Complete Code" at 64164 and per-zone Articles, none held; observation
