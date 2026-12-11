@@ -4,6 +4,39 @@ Keep a Changelog format; ISO dates. Change types: Added, Source-Updated,
 Superseded, Repealed, Removed, Verified, Fixed, Security.
 Repo-curation dates only — official effective dates live in frontmatter.
 
+## [Unreleased] — #139: Marion's Cloudflare token, and an offline re-baseline of nine baselines
+
+THIS ENTRY IS ONE COMMIT THE OWNER CAN DROP: the pattern in `_meta/corpus.yml`, its tests,
+`src/rebaseline_cdn_token.py` and the nine `sha256` lines it moved belong together.
+
+### Fixed
+- 2026-12-11 — A third `volatile_patterns` entry, `(?<=/cdn-cgi/content\?id=)[^"\s<>]+`, removes
+  the per-fetch token of the hidden `<a href=".../cdn-cgi/content?id=TOKEN">` that Cloudflare adds
+  to pages served through it. Nine Marion pages (`marion-code-marioncountynt`, `...01`, `04`, `06`,
+  `07`, `12`, `13`, `14` and `marion-land-use-marioncompnt`) extract to under the detector's
+  200-character text floor, so the detector hashes their raw bytes, token included, and they read
+  as changed on every run. Measured from the held raw files, one per source: 24 Marion and 14 Lake
+  sources carry the token (one each, 113 or 114 characters from `A-Za-z0-9._-`; the issue's "about
+  30" was low); no other county does (Crook and Clatsop carry only the unrelated
+  `cdn-cgi/challenge-platform` script path, which the pattern does not match). The nine are
+  exactly the Marion sources under the floor; the other 15 Marion pages and all 14 Lake pages
+  extract to 1,196 or more characters, so their hash is of text and never saw the token (the
+  pattern changes none of those 29 hashes). The only other varying-looking string in the nine,
+  the Cloudflare Insights beacon version and token, is identical in all 24 held Marion and 14 Lake
+  pages, so it was left alone. The pattern keeps the `/cdn-cgi/content?id=` prefix and removes only
+  the token, so a page that gains or loses the anchor still differs. Breadth: 4,327 bytes, 0.04% of
+  held HTML/XML bytes, under the toolkit's 10% warning. Tests: `tests/test_marion_cdn_token_pattern.py`
+  (two fetches differing only by token hash alike; a constructed edit still changes the hash; a
+  different `cdn-cgi` path is kept; over the held files exactly Marion and Lake match and exactly the
+  nine hashes move).
+- 2026-12-11 — Nine baselines in `_meta/sources/marion.yml` recomputed OFFLINE by
+  `src/rebaseline_cdn_token.py` from the held raw bytes, as #136 and #128 did: each new value is
+  `content_hash(held raw, format, patterns, watch)`. A source moves only if its baseline was the
+  hash of its held raw without the token pattern; all nine were. Nothing was fetched and no change
+  detector or refresh mode was run. Tests: `tests/test_rebaseline_cdn_token.py`,
+  `tests/test_baselines_describe_held_bytes.py`. The next drift run is what confirms the nine stop
+  reading as changed.
+
 ## [Unreleased] — #128: the "more events" link and an offline re-baseline of 90 land-use baselines
 
 THIS ENTRY IS ONE COMMIT THE OWNER CAN DROP: the extended pattern in `_meta/corpus.yml`, its tests,

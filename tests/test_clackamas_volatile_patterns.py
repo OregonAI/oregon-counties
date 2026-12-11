@@ -61,7 +61,10 @@ def _snapshots(prefix: str | None = None, *, other: bool = False) -> list[pathli
 
 def test_the_corpus_declares_exactly_the_two_clackamas_patterns() -> None:
     assert FOOTER_RE is not None and EVENTS_RE is not None
-    assert len(PATTERNS) == 2
+    # The third pattern is the Cloudflare token (#139), pinned in test_marion_cdn_token_pattern.py.
+    assert len(PATTERNS) == 3
+    assert [p for p in PATTERNS if p not in (FOOTER_RE, EVENTS_RE)] == [
+        p for p in PATTERNS if b"cdn-cgi" in p.pattern]
 
 
 def test_footer_pattern_removes_exactly_the_elected_officials_list() -> None:
