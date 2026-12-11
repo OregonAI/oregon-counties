@@ -166,7 +166,9 @@ three tests skip in CI with a visible reason and run only on a machine that hold
 
 Run them with `RAW_SNAPSHOT_DIR=/path/to/a/checkout/with/_meta/snapshots python3 -m pytest tests -q`.
 Never restore the snapshots by re-fetching: that moves every baseline. Adding a fourth
-snapshot-dependent test means raising `--max-skipped` in ci.yml and updating this list.
+snapshot-dependent test means raising `--max-skipped` in ci.yml, the ceiling pinned in
+`tests/test_ci_runs_tests.py`, and this list. The job installs poppler-utils, which the
+`test_pdf_*` tests in `tests/test_ingest_previous_content_hash.py` need; without it they error.
 
 ## Generated files — never hand-edit
 

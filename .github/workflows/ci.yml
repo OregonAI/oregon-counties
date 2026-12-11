@@ -126,6 +126,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # Three tests (tests/test_ingest_previous_content_hash.py) run the system `pdftotext`; a
+      # missing binary errors them rather than skipping. Install it rather than rely on the image.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - run: pip install -r requirements.txt pytest==9.1.1
       - name: Unit tests
         run: python3 -m pytest tests -q -rs --junitxml=pytest-junit.xml
