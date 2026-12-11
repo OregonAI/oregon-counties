@@ -106,6 +106,11 @@ def test_the_token_stops_at_the_closing_quote() -> None:
     assert normalize_volatile(page, PATTERNS) == b'<a href="https://h/cdn-cgi/content?id=" rel="x">t</a>'
 
 
+def test_the_token_stops_at_a_single_closing_quote() -> None:
+    page = b"<a href='https://h/cdn-cgi/content?id=AbC.d_e-1.2' rel='x'>t</a>"
+    assert normalize_volatile(page, PATTERNS) == b"<a href='https://h/cdn-cgi/content?id=' rel='x'>t</a>"
+
+
 def _sources():
     for group in sorted((ROOT / "_meta" / "sources").glob("*.yml")):
         for src in yaml.safe_load(group.read_text(encoding="utf-8")).get("sources") or []:
@@ -148,9 +153,8 @@ def test_every_held_token_is_113_or_114_characters_of_one_alphabet() -> None:
     assert all(re.fullmatch(rb"[A-Za-z0-9._-]+", t) for t in tokens)
 
 
+@_needs_raw
 def test_the_nine_baselines_are_the_detector_hash_of_their_held_bytes() -> None:
-    if not (SNAPSHOTS / "marion-code-marioncounty04.xml").is_file():
-        pytest.skip("raw snapshots not held here")
     rows = {s["id"]: s for _, s in _sources() if s["id"] in NINE}
     assert set(rows) == NINE
     for sid, src in rows.items():

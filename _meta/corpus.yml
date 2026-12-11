@@ -146,4 +146,4 @@ volatile_patterns:
   # other county does; 4,327 bytes, 0.04% of held bytes, far under the toolkit's 10% warning. It
   # moves the hash of exactly nine sources (the other 29 sources hash their extracted text, which
   # never contained it). Pinned in tests/test_marion_cdn_token_pattern.py.
-  - '(?<=/cdn-cgi/content\?id=)[^"\s<>]+'
+  - '(?<=/cdn-cgi/content\?id=)[^"''\s<>]+'

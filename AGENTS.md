@@ -156,16 +156,18 @@ it is reviewable in a PR rather than buried in a fetcher.
 ## Tests — what CI runs and what runs only locally
 
 The `tests` job in `.github/workflows/ci.yml` runs `pytest tests` on every PR, then
-`src/check_test_run.py` fails the job if zero tests ran or more than 3 skipped. The raw
-county pages are gitignored (hash-only policy) and are never committed as fixtures, so exactly
-three tests skip in CI with a visible reason and run only on a machine that holds them:
+`src/check_test_run.py` fails the job if zero tests ran or more than 6 skipped. The raw
+county pages are gitignored (hash-only policy); only small excerpts needed by a test are
+committed as fixtures, never whole held pages. So exactly six tests skip in CI with a visible reason and run only on a machine that holds them:
 
 * `tests/test_baselines_describe_held_bytes.py` (the held-bytes baseline check)
 * `tests/test_clackamas_volatile_patterns.py`, the two corpus-wide checks that the Clackamas
   `volatile_patterns` match no other county's page
+* `tests/test_marion_cdn_token_pattern.py`, three checks over the held files (the token's
+  breadth and alphabet, and the nine Marion baselines)
 
 Run them with `RAW_SNAPSHOT_DIR=/path/to/a/checkout/with/_meta/snapshots python3 -m pytest tests -q`.
-Never restore the snapshots by re-fetching: that moves every baseline. Adding a fourth
+Never restore the snapshots by re-fetching: that moves every baseline. Adding another
 snapshot-dependent test means raising `--max-skipped` in ci.yml, the ceiling pinned in
 `tests/test_ci_runs_tests.py`, and this list. The job installs poppler-utils, which the
 `test_pdf_*` tests in `tests/test_ingest_previous_content_hash.py` need; without it they error.

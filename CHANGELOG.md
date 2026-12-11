@@ -20,10 +20,12 @@ THIS ENTRY IS ONE COMMIT THE OWNER CAN DROP: the pattern in `_meta/corpus.yml`, 
   30" was low); no other county does (Crook and Clatsop carry only the unrelated
   `cdn-cgi/challenge-platform` script path, which the pattern does not match). The nine are
   exactly the Marion sources under the floor; the other 15 Marion pages and all 14 Lake pages
-  extract to 1,196 or more characters, so their hash is of text and never saw the token (the
+  extract to 253 or more characters (Marion, lowest 253) and 1,196 or more (Lake), so their hash is of text and never saw the token (the
   pattern changes none of those 29 hashes). The only other varying-looking string in the nine,
-  the Cloudflare Insights beacon version and token, is identical in all 24 held Marion and 14 Lake
-  pages, so it was left alone. The pattern keeps the `/cdn-cgi/content?id=` prefix and removes only
+  the Cloudflare Insights beacon version and token, is identical within each county (each county has its own beacon token; both share one version
+  path) across the 24 held Marion and 14 Lake pages. All held pages come from one fetch, so that
+  says nothing about whether it changes between fetches; it was left alone, and is the next
+  suspect if the nine still flag after the next drift run. The pattern keeps the `/cdn-cgi/content?id=` prefix and removes only
   the token, so a page that gains or loses the anchor still differs. Breadth: 4,327 bytes, 0.04% of
   held HTML/XML bytes, under the toolkit's 10% warning. Tests: `tests/test_marion_cdn_token_pattern.py`
   (two fetches differing only by token hash alike; a constructed edit still changes the hash; a
