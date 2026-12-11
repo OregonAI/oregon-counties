@@ -196,7 +196,7 @@ sources:
   url: https://www.clackamas.us/planning/zdo512
   family: land-use
   format: html
-  sha256: "2723cf9e8e3abf696f0957fe77330baf1db067f45ea3126681f8a0ef2219503a"
+  sha256: "8b5721a3b7f740ffae53d956c5c4c278369f98b53f7fe57ec7d6ef9fdecdfaba"
   title: Zdo512
   last_checked: '2026-07-31'
 - id: clackamas-land-use-zdo513

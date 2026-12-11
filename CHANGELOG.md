@@ -32,6 +32,14 @@ sources (two seed addresses, three notes only) out of the six that returned 404.
   removed, 8 added): "(daily penalty for continuing violation)" and "Daily" added to the penalty
   table, and the name "Angela Brandenburg" replaced by "James Rhodes", as published. No ordinance
   number or date changes. New baseline `fdf7fa58…` written by the tooling.
+- 2026-12-11 — `clackamas-land-use-zdo512` re-ingested through `src/ingest_counties.py` (one GET,
+  200). Word-level diff against the held July text: 1,636 words held, 1,675 now, 35 hunks (127
+  removed, 166 added): the use table changes (for example "Crisis Stabilization Centers, as defined
+  in ORS 430.626, subject to Section 849" and "Emergency Shelter, subject to Section 848" added,
+  footnote numbers renumbered). Version facts as printed: the history line now also lists
+  "ZDO-293, 09/08/2026"; the older entries are the same ordinances with zero-padded dates.
+  This is the Clackamas source whose real change the "more events" re-baseline below must not
+  absorb, so it was re-ingested first and its baseline `8b5721a3…` is the tooling's.
 - 2026-12-11 — Not changed, notes added: `klamath-land-use-2734` (the Land Development Code
   listing did not link id 2734 on the read date and showed a restructured code: a "Table of
   Contents" at 64159, a "Complete Code" at 64164 and per-zone Articles, none held; observation
