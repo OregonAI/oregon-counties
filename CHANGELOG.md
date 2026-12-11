@@ -24,7 +24,7 @@ sources (two seed addresses, three notes only) out of the six that returned 404.
 - 2026-12-11 — `clackamas-code-title9` re-ingested through `src/ingest_counties.py` (one GET,
   200): the held text was the pre-amendment July text. Word-level diff against it: 10,862 words
   held, 11,101 now, 73 hunks (105 removed, 344 added). Version fact as printed: "Amended by Ord.
-  09-2026, 10/1/26" now appears on 9.01.110/9.01.120. Several hunks are words run together by the
+  09-2026, 10/1/26" now ends the history line of the section just before 9.01.120. Several hunks are words run together by the
   live page's markup ("ordershall", "becompleted") and are mirrored as extracted, not as read.
   New baseline `c87ec403…` written by the tooling.
 - 2026-12-11 — Not changed, notes added: `klamath-land-use-2734` (the Land Development Code
