@@ -108,3 +108,29 @@ jobs:
           assert f._SCHEMES, 'citation_module registered nothing'
           print(f'{len(f._SCHEMES)} citation schemes registered')
           "
+
+  # THE TEST SUITE (#131). No other job runs tests/, so a broken test or a regressed ingest
+  # helper shipped green. Installs requirements.txt like `generated` above, so pypdf is the
+  # version that file pins (the single place it is stated, #136) and the toolkit is the pinned
+  # tag. pytest is the only extra.
+  #
+  # Three tests need the gitignored raw county snapshots (hash-only policy) and skip here with
+  # a reason; AGENTS.md lists them. They are measured, not waved through: the gate fails when
+  # zero tests ran or when more than 3 skipped, so a test that starts skipping itself, or a
+  # collection that finds nothing, turns this red. Raising 3 needs the same justification.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Three tests (tests/test_ingest_previous_content_hash.py) run the system `pdftotext`; a
+      # missing binary errors them rather than skipping. Install it rather than rely on the image.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: pip install -r requirements.txt pytest==9.1.1
+      - name: Unit tests
+        run: python3 -m pytest tests -q -rs --junitxml=pytest-junit.xml
+      - name: Zero tests or too many skips fails
+        run: python3 src/check_test_run.py pytest-junit.xml --max-skipped 3
