@@ -127,11 +127,13 @@ provenance:
 # with neither, to the next closing tag it is looking for, so it is bounded, not exact).
 # Pinned against adversarial pages and against untempered and greedy mutants. Measured on the
 # 193 raw HTML/XML snapshots of 2026-07-31: footer 102 of 102 Clackamas pages (848 bytes
-# each), events 91 of 91 pages that carry the widget (4,291 bytes each), and 0 of the 91
-# non-Clackamas HTML/XML sources. Pinned in tests/test_clackamas_volatile_patterns.py.
+# each), events 91 of 91 pages that carry the widget (4,395 bytes each with the "more events"
+# link, 4,291 before it), and 0 of the 91 non-Clackamas HTML/XML sources. Pinned in tests/test_clackamas_volatile_patterns.py.
 # Add a pattern here only with the same three measurements.
 volatile_patterns:
   # Footer "ELECTED OFFICIALS" list (the heading and the one field-content div of names).
   - '(?s)<h4>ELECTED OFFICIALS</h4>(?:(?!</section>|</?article).)*?<div class="field-content">(?:(?!</div>|</?article).)*</div>'
-  # "Related Events" hearing calendar on land-use pages (heading through the table's end).
-  - '(?s)<h3><a href="/events\?dept=[^"]*">Related Events</a></h3>(?:(?!</section>|</?article).)*?</table>'
+  # "Related Events" hearing calendar on land-use pages (heading through the table's end and the
+  # "more events" link that closes the widget: the county drops the whole block, link included,
+  # once no hearing is listed, so a link left behind read as a change).
+  - '(?s)<h3><a href="/events\?dept=[^"]*">Related Events</a></h3>(?:(?!</section>|</?article).)*?</table>(?:\s*</div>\s*<div class="more-link[^"]*"><a href="/events/[^"]*">more events</a></div>)?'

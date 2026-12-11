@@ -4,6 +4,34 @@ Keep a Changelog format; ISO dates. Change types: Added, Source-Updated,
 Superseded, Repealed, Removed, Verified, Fixed, Security.
 Repo-curation dates only — official effective dates live in frontmatter.
 
+## [Unreleased] — #128: the "more events" link and an offline re-baseline of 90 land-use baselines
+
+THIS ENTRY IS ONE COMMIT THE OWNER CAN DROP: the extended pattern in `_meta/corpus.yml`, its tests,
+`src/rebaseline_more_events.py` and the 90 `sha256` lines it moved belong together. Drop it whole
+and nothing else in #128 depends on it.
+
+### Fixed
+- 2026-12-11 — The Clackamas "Related Events" pattern now also removes the `more events` link that
+  closes the widget (`(?:\s*</div>\s*<div class="more-link[^"]*"><a href="/events/[^"]*">more
+  events</a></div>)?` after `</table>`). The county drops the whole block, link included, once no
+  hearing is listed, so the link left behind made every such page read as changed (fresh zdo512
+  and zdo1004 on 2026-12-11). Measured on the 193 held HTML/XML snapshots: 91 of 91 pages that
+  carry the widget match, 4,395 bytes each (4,291 before; the extension is the same 104 bytes on
+  every page, `/events/486`); 0 of the other 91 files, 0 of the 11 Clackamas pages without the
+  widget; no "more events" text is left in any held page. Breadth, per pattern as the toolkit
+  measures it: 3.78% of all held HTML/XML bytes, 5.95% if a run fetches the Clackamas group alone;
+  `VOLATILE_BREADTH_WARN` is 10%. The tail is a fixed literal that starts after `</table>`, so it
+  cannot reach code text. Tests: the pin moves 4,291 to 4,395, plus an emptied-calendar test and a
+  test that a different link after the widget is kept (`tests/test_clackamas_volatile_patterns.py`).
+- 2026-12-11 — 90 land-use baselines in `_meta/sources/clackamas.yml` recomputed OFFLINE by
+  `src/rebaseline_more_events.py` from the raw bytes held from 2026-07-31 (as #136 did): each new
+  value is `content_hash(held raw, format, new patterns, watch)`. The script moves a source only if
+  its current baseline equals the hash of its held raw under the OLD patterns; any other source is
+  left alone and listed. One was left alone: `clackamas-land-use-zdo512`, whose baseline is the
+  tooling's from the 2026-12-11 re-ingest (its fresh page has no calendar, so the old and new
+  patterns hash it the same). Nothing was fetched, no change detector or refresh mode was run, and
+  `tests/test_baselines_describe_held_bytes.py` passes. Tests: `tests/test_rebaseline_more_events.py`.
+
 ## [Unreleased] — #128 re-check: six 404s against the counties' listings
 
 Refs #128; it does not close it. The commit subject of 0d259ec says "four 404s"; it notes five

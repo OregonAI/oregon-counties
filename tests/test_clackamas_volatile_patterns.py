@@ -93,13 +93,15 @@ def test_events_pattern_removes_exactly_the_related_events_widget() -> None:
     assert len(hits) == 1
     removed = hits[0].decode()
     assert removed.startswith('<h3><a href="/events?dept=')
-    assert removed.endswith("</tbody>\n</table>")
+    # The block runs through the "more events" link that closes the widget (#128 follow-up).
+    assert removed.endswith('<a href="/events/486">more events</a></div>')
     assert removed.count("<table") == 1
+    assert len(removed) == 4395
     kept = _text(normalize_volatile(raw, PATTERNS))
     assert "Related Events" not in kept and "Hearings Officer" not in kept
     # The code text around it is untouched.
     assert _text(raw).count("Hearings Officer") > kept.count("Hearings Officer")
-    assert "more events" in kept
+    assert "more events" not in kept
     assert len(raw) - len(normalize_volatile(raw, PATTERNS)) == len(hits[0]) + sum(
         len(h) for h in FOOTER_RE.findall(raw))
 
@@ -111,6 +113,26 @@ def test_a_new_hearing_calendar_does_not_change_the_hash() -> None:
     assert changed != raw
     assert content_hash(raw, "html") != content_hash(changed, "html")
     assert content_hash(raw, "html", PATTERNS) == content_hash(changed, "html", PATTERNS)
+
+
+def test_a_page_whose_calendar_has_emptied_hashes_like_the_page_that_had_one() -> None:
+    """Once no hearing is listed, the county drops the whole Related Events block, link
+    included. The page with the block removed must hash like the page with it (found on fresh
+    zdo512 and zdo1004, 2026-12-11: the link text alone read as a change)."""
+    raw = _raw(EVENTS_PAGE)
+    block = EVENTS_RE.search(raw).group(0)
+    emptied = raw.replace(block, b"")
+    assert emptied != raw and b"more events" not in emptied
+    assert content_hash(raw, "html") != content_hash(emptied, "html")
+    assert content_hash(raw, "html", PATTERNS) == content_hash(emptied, "html", PATTERNS)
+
+
+def test_a_different_link_after_the_widget_is_not_removed() -> None:
+    raw = _raw(EVENTS_PAGE)
+    block = EVENTS_RE.search(raw).group(0)
+    other = block.replace(b'<a href="/events/486">more events</a>', b'<a href="/news/1">more news</a>')
+    page = raw.replace(block, other)
+    assert b"more news" in normalize_volatile(page, PATTERNS)
 
 
 def test_an_amended_section_still_changes_the_hash() -> None:
@@ -212,6 +234,8 @@ def test_every_clackamas_page_has_the_footer_and_91_have_the_events_widget() -> 
     pages = _snapshots("clackamas-")
     assert sum(len(FOOTER_RE.findall(_raw(p))) == 1 for p in pages) == 102
     assert sum(len(EVENTS_RE.findall(_raw(p))) == 1 for p in pages) == 91
+    assert {len(EVENTS_RE.search(_raw(p)).group(0)) for p in pages if EVENTS_RE.search(_raw(p))} == {4395}
+    assert not any(b"more events" in normalize_volatile(_raw(p), PATTERNS) for p in pages)
     assert sum(bool(EVENTS_RE.search(_raw(p))) for p in pages
                if "Related Events" not in _raw(p).decode()) == 0
 
