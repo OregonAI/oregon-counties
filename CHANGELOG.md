@@ -4,6 +4,23 @@ Keep a Changelog format; ISO dates. Change types: Added, Source-Updated,
 Superseded, Repealed, Removed, Verified, Fixed, Security.
 Repo-curation dates only — official effective dates live in frontmatter.
 
+## [Unreleased] — Drop the _refused_as_text_hash sidestep
+
+### Fixed
+- 2026-12-10 — `_refused_as_text_hash` removed from `src/ingest_counties.py`; `_record` passes the
+  previous hash straight to `record_snapshot`. It sidestepped corpus-toolkit v1.40.0's refusal of a
+  baseline equal to the plain sha256 or the text's `source_sha256`; v1.40.1 (corpus-toolkit#246)
+  withdrew that refusal and only a malformed hash raises. Over the 3,431 sources with a manifest
+  `sha256` and a held raw file, none has a baseline that differs from `content_hash` yet equals the
+  plain or text hash, so no committed baseline or document changes. One case the removal exposed
+  is fixed in the same change: a run that fetches nothing where the sniff corrects the held
+  file's format (HTML held at `<id>.pdf`) hashed the held bytes under the manifest format, so
+  the source read as fresh; the previous hash is now rebuilt under the corrected format and
+  `retrieved` is carried. Where the committed `.txt` differs from the text extracted now, the
+  source is recorded as fresh so body, `.txt`, hash and date describe one text (the old code
+  kept the stale `.txt`). No committed source reaches this case. Tests:
+  `tests/test_ingest_previous_content_hash.py`. No document, snapshot or manifest change.
+
 ## [Unreleased] — Pin pypdf and re-baseline the seeded baselines (#136)
 
 ### Fixed
