@@ -27,6 +27,11 @@ sources (two seed addresses, three notes only) out of the six that returned 404.
   09-2026, 10/1/26" now ends the history line of the section just before 9.01.120. Several hunks are words run together by the
   live page's markup ("ordershall", "becompleted") and are mirrored as extracted, not as read.
   New baseline `c87ec403…` written by the tooling.
+- 2026-12-11 — `clackamas-code-appendixb` re-ingested through `src/ingest_counties.py` (one GET,
+  200). Word-level diff against the held July text: 3,079 words held, 3,085 now, 3 hunks (2
+  removed, 8 added): "(daily penalty for continuing violation)" and "Daily" added to the penalty
+  table, and the name "Angela Brandenburg" replaced by "James Rhodes", as published. No ordinance
+  number or date changes. New baseline `fdf7fa58…` written by the tooling.
 - 2026-12-11 — Not changed, notes added: `klamath-land-use-2734` (the Land Development Code
   listing did not link id 2734 on the read date and showed a restructured code: a "Table of
   Contents" at 64159, a "Complete Code" at 64164 and per-zone Articles, none held; observation

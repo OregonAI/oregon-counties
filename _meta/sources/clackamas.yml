@@ -91,7 +91,7 @@ sources:
   url: https://www.clackamas.us/code/appendixb
   family: code
   format: html
-  sha256: "b10c7dac2dd93dd2eebb77a834ff680afa92943a2e6d0cb9bc7b27f9082749f8"
+  sha256: "fdf7fa583570462bbf30a216e10fbcc5cc81fd2ff1882fc8ad383ecd2400c415"
   title: Appendixb
   last_checked: '2026-07-31'
 - id: clackamas-land-use-zdo101
