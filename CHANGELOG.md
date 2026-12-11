@@ -4,6 +4,16 @@ Keep a Changelog format; ISO dates. Change types: Added, Source-Updated,
 Superseded, Repealed, Removed, Verified, Fixed, Security.
 Repo-curation dates only — official effective dates live in frontmatter.
 
+## [Unreleased] — Run the test suite in CI (#131)
+
+### Added
+- 2026-12-10 — `ci.yml` gains a `tests` job: `pip install -r requirements.txt pytest==9.1.1` (so
+  pypdf stays the one version `requirements.txt` pins), then `pytest tests -q -rs`, then
+  `src/check_test_run.py`, which fails when zero tests ran or more than 3 skipped. Until now no
+  workflow ran `tests/`. Three tests need the gitignored raw snapshots and skip in CI with a
+  reason (no raw page is committed as a fixture); AGENTS.md lists them and how to run them
+  locally. Tests: `tests/test_ci_runs_tests.py`. No document, snapshot or manifest change.
+
 ## [Unreleased] — Drop the _refused_as_text_hash sidestep
 
 ### Fixed

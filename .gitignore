@@ -46,3 +46,6 @@ _meta/snapshots/*.json
 # runtime, never committed and never baked, the same arrangement the platform already uses
 # for executive-regulatory-frameworks.
 _meta/embeddings/
+
+# pytest junit report written by the ci.yml `tests` job.
+pytest-junit.xml
