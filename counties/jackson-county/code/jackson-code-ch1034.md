@@ -29,7 +29,6 @@ relationships:
     - ORS 371.605
     - ORS 374.305
     - ORS 374.307
-    - ORS 374.310
     - ORS 758.010
   related: []
   supersedes: []

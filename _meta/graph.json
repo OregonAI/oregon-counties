@@ -1,8 +1,8 @@
 {
  "corpus": "oregon-counties",
  "n_nodes": 3341,
- "n_edges": 9704,
- "n_edges_external": 9703,
+ "n_edges": 9707,
+ "n_edges_external": 9706,
  "nodes": [
   {
    "id": "benton-code-adpr",
@@ -29227,7 +29227,27 @@
   {
    "from": "clackamas-land-use-zdo512",
    "type": "references_external",
+   "to": "ORS 174.109"
+  },
+  {
+   "from": "clackamas-land-use-zdo512",
+   "type": "references_external",
    "to": "ORS 197A.445"
+  },
+  {
+   "from": "clackamas-land-use-zdo512",
+   "type": "references_external",
+   "to": "ORS 430.626"
+  },
+  {
+   "from": "clackamas-land-use-zdo512",
+   "type": "references_external",
+   "to": "ORS 430.627"
+  },
+  {
+   "from": "clackamas-land-use-zdo512",
+   "type": "references_external",
+   "to": "ORS 441.025"
   },
   {
    "from": "clackamas-land-use-zdo513",
@@ -42223,11 +42243,6 @@
    "from": "jackson-code-ch1034",
    "type": "references_external",
    "to": "ORS 374.307"
-  },
-  {
-   "from": "jackson-code-ch1034",
-   "type": "references_external",
-   "to": "ORS 374.310"
   },
   {
    "from": "jackson-code-ch1034",

@@ -24,7 +24,11 @@ relationships:
   implements: []
   implemented_by: []
   references_external:
+    - ORS 174.109
     - ORS 197A.445
+    - ORS 430.626
+    - ORS 430.627
+    - ORS 441.025
   related: []
   supersedes: []
 tags:
