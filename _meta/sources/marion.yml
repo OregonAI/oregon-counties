@@ -24,14 +24,14 @@ sources:
   url: https://www.codepublishing.com/OR/MarionCounty/html/MarionCountyNT.html
   family: code
   format: xml
-  sha256: "1a3cd51e9b16cc3960888eebf828a55e727e6079be12838e844924f3a4ce9c27"
+  sha256: "54cbbbdd09d154a64f2cffbd721006a2250f683fae98430afa6a0349bd8a9f6d"
   title: MarionCountyNT
   last_checked: '2026-07-31'
 - id: marion-code-marioncounty01
   url: https://www.codepublishing.com/OR/MarionCounty/html/MarionCounty01/MarionCounty01.html
   family: code
   format: xml
-  sha256: "44d59c5a56e99de283ec7e32e3d88ac51d7a6a91e274a578d103aba0b72e13bf"
+  sha256: "c63de7dbc9ece9eeeb5de0fb1a92d130f604e44dac215431942615c5dc2c021b"
   title: MarionCounty01
   last_checked: '2026-07-31'
 - id: marion-code-marioncounty02
@@ -52,7 +52,7 @@ sources:
   url: https://www.codepublishing.com/OR/MarionCounty/html/MarionCounty04/MarionCounty04.html
   family: code
   format: xml
-  sha256: "247920e28bcc32dccb781b9ed6ae99225290e07122b67d397aaba9c80681c689"
+  sha256: "068e12a0bf88f2df08588ce378562915973d8a0c85dc936b555a984a124d5bdb"
   title: MarionCounty04
   last_checked: '2026-07-31'
 - id: marion-code-marioncounty05
@@ -66,14 +66,14 @@ sources:
   url: https://www.codepublishing.com/OR/MarionCounty/html/MarionCounty06/MarionCounty06.html
   family: code
   format: xml
-  sha256: "1c4dd55a44d50b84bf3f4408cddc8481de43bb79cefd9ad3d8eeb705fab8c64e"
+  sha256: "ac0a05ee1063bd5de0382c6380a85cc2b6ce2a3003bdece79346b104eb8d77af"
   title: MarionCounty06
   last_checked: '2026-07-31'
 - id: marion-code-marioncounty07
   url: https://www.codepublishing.com/OR/MarionCounty/html/MarionCounty07/MarionCounty07.html
   family: code
   format: xml
-  sha256: "d948595094365df0bcf08d4d64de5d326e0498b0f265c377c270c50c2707ca38"
+  sha256: "b471b4232fe7f5c616724d300aa74657861223a5fab9728b088c325def695591"
   title: MarionCounty07
   last_checked: '2026-07-31'
 - id: marion-code-marioncounty08
@@ -108,21 +108,21 @@ sources:
   url: https://www.codepublishing.com/OR/MarionCounty/html/MarionCounty12/MarionCounty12.html
   family: code
   format: xml
-  sha256: "277604e2bad05834368499013e28df5547812aa1101acb4df5d8245d40e2a8f5"
+  sha256: "7f9ab42b75e6f6ef56b97df5a29da47be5e3c384747d75134cbc9073e3b724e8"
   title: MarionCounty12
   last_checked: '2026-07-31'
 - id: marion-code-marioncounty13
   url: https://www.codepublishing.com/OR/MarionCounty/html/MarionCounty13/MarionCounty13.html
   family: code
   format: xml
-  sha256: "d9a5f0391cc170b3d4dda8795af76d6e4cf357741960321401814078c4f9c8b8"
+  sha256: "cec8f00d403ae70c273d2fd39b03b33d791b1a11e2da69727673468f661d517d"
   title: MarionCounty13
   last_checked: '2026-07-31'
 - id: marion-code-marioncounty14
   url: https://www.codepublishing.com/OR/MarionCounty/html/MarionCounty14/MarionCounty14.html
   family: code
   format: xml
-  sha256: "ad363d4cb0d61417a7fa4ce6ed2edcecb736c7e7fd515d7bcad82e9890983e04"
+  sha256: "8f09b2b02c31bf4673c84a64ad69fe345136a2cdf83026d129490a98948c90ea"
   title: MarionCounty14
   last_checked: '2026-07-31'
 - id: marion-code-marioncounty15
@@ -157,7 +157,7 @@ sources:
   url: https://www.codepublishing.com/OR/MarionCounty/html/MarionCompNT.html
   family: land-use
   format: xml
-  sha256: "e41809225b3dbcc9bd039256bfb3627fc036457bb0afcd6ddb0978f2b91706d5"
+  sha256: "26d8a66dd8e7e26e843459f90554ab2d308fa8572a805d7c7d1bb8c23228f49a"
   title: MarionCompNT
   last_checked: '2026-07-31'
 - id: marion-land-use-marioncomp01

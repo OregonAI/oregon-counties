@@ -137,3 +137,13 @@ volatile_patterns:
   # "more events" link that closes the widget: the county drops the whole block, link included,
   # once no hearing is listed, so a link left behind read as a change).
   - '(?s)<h3><a href="/events\?dept=[^"]*">Related Events</a></h3>(?:(?!</section>|</?article).)*?</table>(?:\s*</div>\s*<div class="more-link[^"]*"><a href="/events/[^"]*">more events</a></div>)?'
+  # Cloudflare's per-fetch token in the hidden `<a href=".../cdn-cgi/content?id=TOKEN">` it injects
+  # into pages served through it (oregon-counties#139). Only the TOKEN is removed, so the prefix
+  # stays and a page that gains or loses the anchor still differs. It matters on pages whose text
+  # is under the detector's 200-character floor, which are hashed as raw bytes: nine Marion
+  # pages read as changed on every run. Measured on the held HTML/XML snapshots (2026-07-31), one file per source: 24
+  # Marion and 14 Lake sources carry it (one token each, 113-114 characters, A-Z a-z 0-9 . _ -), no
+  # other county does; 4,327 bytes, 0.04% of held bytes, far under the toolkit's 10% warning. It
+  # moves the hash of exactly nine sources (the other 29 sources hash their extracted text, which
+  # never contained it). Pinned in tests/test_marion_cdn_token_pattern.py.
+  - '(?<=/cdn-cgi/content\?id=)[^"''\s<>]+'

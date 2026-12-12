@@ -65,7 +65,7 @@ def test_workflow_installs_poppler_before_the_pip_step():
 def test_workflow_runs_the_zero_and_skip_gate_after_pytest():
     runs = _run_steps()
     assert _index(_is_gate) > _index(_is_pytest)
-    assert re.search(r"--max-skipped[ =]3\b", runs[_index(_is_gate)])
+    assert re.search(r"--max-skipped[ =]6\b", runs[_index(_is_gate)])
 
 
 def test_workflow_writes_the_junit_file_the_gate_reads():

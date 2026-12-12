@@ -55,4 +55,4 @@ def test_old_patterns_are_the_corpus_patterns_minus_the_more_events_tail() -> No
     old_events = [p.pattern for p in rb.OLD_PATTERNS if b"Related Events" in p.pattern][0]
     assert new_events.startswith(old_events) and b"more events" in new_events
     assert b"more events" not in old_events
-    assert len(rb.OLD_PATTERNS) == len(rb.NEW_PATTERNS) == 2
+    assert len(rb.OLD_PATTERNS) == len(rb.NEW_PATTERNS) == 3  # footer, events, Cloudflare token (#139)
