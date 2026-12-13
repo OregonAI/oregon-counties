@@ -1,7 +1,7 @@
 """The image: the embeddings index is built in a build stage (oregon-counties#146, corpus-toolkit#256).
 
-Copied from corpus-template#55's tests/test_image.py. Stdlib only for imports (pytest or
-`python3 -m unittest discover -s tests` runs it; one test also runs the Dockerfile's `sed`).
+Copied from corpus-template's tests/test_image.py (added in corpus-template#57). Stdlib only for imports
+(pytest or `python3 -m unittest discover -s tests` runs it; one test also runs the Dockerfile's `sed`).
 
 These read the Dockerfile and the config as text. Nothing here builds an image. The lines
 match corpus-template's Dockerfile, which was built for real (corpus-template#57); no

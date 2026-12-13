@@ -64,9 +64,9 @@ ENV CORPUS_EMBEDDINGS_DIR=/embeddings CORPUS_SEMANTIC_DIR=/embeddings
 # Pre-build the FTS index so the first request is instant.
 #
 # About 3,300 documents (see MIN_DOCS) — between oregon-audits (about 250, seconds) and ERF
-# (75,829, ~8 minutes), so this costs real build time but nothing like ERF's. The step earns its place for the other
-# reason anyway: it fails the BUILD if content is missing, rather than shipping an image that
-# starts fine, reports healthy, and answers nothing.
+# (75,829, ~8 minutes), so this costs real build time but nothing like ERF's. The step earns
+# its place for the other reason anyway: it fails the BUILD if content is missing, rather
+# than shipping an image that starts fine, reports healthy, and answers nothing.
 #
 # The build also fails unless the copied index covers exactly the documents this image holds
 # (corpus-template#55): an index of another content state would answer from the wrong corpus.
