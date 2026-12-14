@@ -114,10 +114,10 @@ jobs:
   # version that file pins (the single place it is stated, #136) and the toolkit is the pinned
   # tag. pytest is the only extra.
   #
-  # Three tests need the gitignored raw county snapshots (hash-only policy) and skip here with
+  # Six tests need the gitignored raw county snapshots (hash-only policy) and skip here with
   # a reason; AGENTS.md lists them. They are measured, not waved through: the gate fails when
   # zero tests ran or when more than 6 skipped, so a test that starts skipping itself, or a
-  # collection that finds nothing, turns this red. Raising 3 needs the same justification.
+  # collection that finds nothing, turns this red. Raising 6 needs the same justification.
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
