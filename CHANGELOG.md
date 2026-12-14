@@ -4,6 +4,21 @@ Keep a Changelog format; ISO dates. Change types: Added, Source-Updated,
 Superseded, Repealed, Removed, Verified, Fixed, Security.
 Repo-curation dates only — official effective dates live in frontmatter.
 
+## [Unreleased] — Build the embeddings index in the image build (#146)
+
+### Added
+- 2026-12-13 — The `Dockerfile` builds the semantic (vector) index in the image build (#146, corpus-toolkit#256).
+  Stage 1 fetches the pinned static CPU model (`corpus-fetch-semantic-model`, checked against
+  `_meta/semantic-model.manifest.json`) and builds the index (`corpus-build-semantic-index`); the serving image
+  copies only `/embeddings` and sets `CORPUS_EMBEDDINGS_DIR`/`CORPUS_SEMANTIC_DIR`, so it holds the index for
+  exactly its own content and no model, and the build fails if the index and the corpus disagree on document count.
+  `_meta/corpus.yml` names `semantic_backend` (`model2vec`), `semantic_model` (`minishlab/potion-retrieval-32M`)
+  and `semantic_model_revision` (a commit). Stage 1's toolkit install is derived from `requirements.txt`, still the
+  only pin site. Queries need `CORPUS_SEMANTIC_ENCODER_URL` at run time (the index is no longer built on a GPU host
+  and mounted). `tests/test_image.py` pins the Dockerfile text, the config keys and the manifest. Run natively on
+  the checkout: 3,341 documents, 59,084 chunks, 512 dimensions, 47 MB on disk, built in about 20 seconds. Search
+  quality has not been measured against the old index: this corpus has no retrieval eval yet (#146 step 1).
+
 ## [Unreleased] — #139: Marion's Cloudflare token, and an offline re-baseline of nine baselines
 
 THIS ENTRY IS ONE COMMIT THE OWNER CAN DROP: the pattern in `_meta/corpus.yml`, its tests,
